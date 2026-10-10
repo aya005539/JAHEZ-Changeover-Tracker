@@ -5,21 +5,11 @@
   container-type: size;
 }
 .login-hero {
-  padding: 2cqh 5cqw 2.5cqh;
+  padding: 4cqh 5cqw 4.5cqh;
 }
 .login-hero > div[dir='ltr'] {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
   gap: 2cqw;
-}
-.login-hero h1 {
-  margin-top: 2.5cqh;
-  font-size: min(25px, 4cqh);
-  line-height: 1.12;
-}
-.login-hero > p {
-  margin-top: 1cqh;
-  font-size: min(12px, 1.9cqh);
-  line-height: 1.4;
 }
 .login-hero [data-testid='button-lang-toggle'] {
   height: 5.5cqh;
@@ -31,11 +21,13 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 1.5cqh;
-  padding: 2.5cqh 5cqw 3cqh;
+  justify-content: center;
+  gap: 2.5cqh;
+  padding: 3cqh 5cqw 5cqh;
 }
 .login-form > p {
   margin: 0;
+  text-align: center;
   font-size: min(14px, 2.1cqh);
 }
 .login-form label > span {
@@ -61,14 +53,14 @@
   margin-bottom: -.7cqh;
 }
 .login-demo {
-  margin-top: auto;
+  margin-top: 2cqh;
 }
 .login-demo > div:first-child {
   font-size: min(11px, 1.7cqh);
   margin-bottom: 1cqh;
 }
 .login-demo button {
-  padding: 1.3cqh 2cqw;
+  padding: 2cqh 2cqw;
 }
 .login-demo button > svg {
   width: 2.8cqh;
@@ -81,11 +73,6 @@
 .login-demo button > div[dir='ltr'] {
   font-size: min(10.5px, 1.6cqh);
   overflow-wrap: anywhere;
-}
-.login-demo > p {
-  font-size: min(11.5px, 1.7cqh);
-  line-height: 1.4;
-  margin-top: 1.3cqh;
 }
 @plugin "@tailwindcss/typography";
 

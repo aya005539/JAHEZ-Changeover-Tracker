@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useLocation } from 'wouter';
-import { ArrowRight, Eye, EyeOff, ShieldCheck, HardHat, HardDrive } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, ShieldCheck, HardHat } from 'lucide-react';
 import { useStore } from '@/lib/store';
 import { USERS } from '@/lib/model';
 import { unlockAudio } from '@/lib/audio';
@@ -52,8 +52,6 @@ export default function Login() {
             <BrandMark size={36} />
           </div>
         </div>
-        <h1 className="mt-9 text-[28px] leading-[1.12] font-black tracking-tight rise" style={{ animationDelay: '80ms' }}>{t('loginTitle')}</h1>
-        <p className="mt-2 text-[13px] text-background/60 rise" style={{ animationDelay: '140ms' }}>{t('tagline')}</p>
       </div>
 
       <form onSubmit={submit} noValidate className="login-form rise" style={{ animationDelay: '200ms' }}>
@@ -94,7 +92,6 @@ export default function Login() {
               );
             })}
           </div>
-          <p className="mt-3 text-[11.5px] text-muted-foreground flex gap-1.5 items-start"><HardDrive className="size-3.5 mt-0.5 shrink-0" />{t('demoNote')}</p>
         </div>
       </form>
     </div>
