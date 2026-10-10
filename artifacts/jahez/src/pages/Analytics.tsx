@@ -1,15 +1,19 @@
-import { FileDown, Stethoscope, Info, BarChart3 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { FileDown, Stethoscope, BarChart3 } from 'lucide-react';
 import { useNow, useStore } from '@/lib/store';
 import { JB16, JB17, label, sum, totals } from '@/lib/model';
 import { minutesLabel } from '@/lib/format';
 import { downloadReport } from '@/lib/report';
 import { ComparisonChart } from '@/components/ComparisonChart';
-import { Btn, Card, Empty, SectionTitle } from '@/components/kit';
+import { Btn } from '@/components/kit';
 import { cn } from '@/lib/utils';
 
 export default function Analytics() {
   const { t, lang, run, config, session, notify } = useStore();
   const now = useNow(5000);
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => { setSlot(document.getElementById('pinned-action')); }, []);
   const tot = totals(run, config, now);
   const m = (x: number) => minutesLabel(Math.round(x * 10) / 10, lang);
   const j16 = sum(JB16);
@@ -37,56 +41,58 @@ export default function Analytics() {
     }
   }
 
-  return (
-    <div className="pt-2">
-      <h1 className="text-[22px] font-black tracking-tight rise">{t('anTitle')}</h1>
+  const download = (
+    <Btn tone="ink" data-testid="button-analytics-report" disabled={!run} className="w-full min-h-[52px] text-[16px] font-black" onClick={() => { if (run) { downloadReport(run, config, lang, session); notify(t('reportReady')); } }}>
+      <FileDown className="size-5" />{t('downloadReport')}
+    </Btn>
+  );
 
-      <div className="mt-3 rounded-[26px] bg-foreground text-background p-5 relative overflow-hidden rise">
+  return (
+    <div className="pt-1 space-y-2.5">
+      <h1 className="text-[22px] font-black tracking-tight leading-none">{t('anTitle')}</h1>
+
+      <div className="rounded-[22px] bg-foreground text-background px-4 pt-3.5 pb-3 relative overflow-hidden">
         <div className="absolute inset-x-0 top-0 h-1.5 hazard-stripe" />
-        <div className="text-[11px] uppercase tracking-[.14em] text-background/60 mt-1">{t('totalChangeover')}</div>
-        <div className="font-num text-[44px] font-bold text-accent leading-none mt-2" data-testid="text-total-changeover">{m(tot.total)}</div>
-        <div className="text-[12px] text-background/65 mt-3">{t('totalBreakdown', { s: m(tot.stages), d: m(tot.delays), i: m(tot.incidents) })}</div>
+        <div className="flex items-end justify-between gap-2 mt-0.5">
+          <div className="text-[15px] font-black leading-tight">{t('totalChangeover')}</div>
+          <div className="font-num text-[36px] font-black text-accent leading-none" data-testid="text-total-changeover">{m(tot.total)}</div>
+        </div>
+        <div className="text-[14px] font-bold mt-1.5">{t('totalBreakdown', { s: m(tot.stages), d: m(tot.delays), i: m(tot.incidents) })}</div>
       </div>
 
-      <SectionTitle right={<span className="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-full bg-accent/25 text-[hsl(32_80%_30%)]">{t('illustrative')}</span>}>{t('comparison')}</SectionTitle>
       <div className="grid grid-cols-3 gap-2">
         {[
-          { k: `${t('jb16')}*`, v: j16, c: 'bg-[hsl(var(--chart-1))]' },
-          { k: `${t('jb17')}*`, v: j17, c: 'bg-[hsl(var(--chart-2))]' },
-          { k: t('currentRun'), v: tot.total, c: 'bg-[hsl(var(--chart-3))]' },
+          { k: t('jb16'), v: j16, c: 'bg-[hsl(var(--chart-1))]', ill: true },
+          { k: t('jb17'), v: j17, c: 'bg-[hsl(var(--chart-2))]', ill: true },
+          { k: t('currentRun'), v: tot.total, c: 'bg-[hsl(var(--chart-3))]', ill: false },
         ].map((x) => (
-          <Card key={x.k} className="p-3">
-            <span className={cn('block h-1.5 w-6 rounded-full', x.c)} />
-            <div className="font-num font-bold text-[17px] mt-2">{m(x.v)}</div>
-            <div className="text-[10.5px] text-muted-foreground leading-tight mt-0.5">{x.k}</div>
-          </Card>
+          <div key={x.k} className="rounded-[16px] bg-card border-2 border-foreground/12 px-2.5 py-2">
+            <span className={cn('block h-2 w-7 rounded-full', x.c)} />
+            <div className="font-num font-black text-[19px] mt-1.5 leading-none">{m(x.v)}</div>
+            <div className="text-[13px] font-extrabold leading-tight mt-1">{x.k}</div>
+            {x.ill && <div className="text-[11.5px] font-black text-[hsl(32_80%_28%)] mt-0.5">* {t('illustrativeShort')}</div>}
+          </div>
         ))}
       </div>
-      <p className="text-[11px] text-muted-foreground mt-2 flex gap-1.5"><Info className="size-3.5 shrink-0 mt-px" />* {t('illustrativeNote')} ({Math.round((1 - j17 / j16) * 1000) / 10}% {t('reduction')})</p>
 
-      <SectionTitle>{t('chartTitle')}</SectionTitle>
-      <Card className="p-3">
+      <div className="rounded-[18px] bg-card border-2 border-foreground/12 p-2.5">
+        <h2 className="text-[15px] font-black mb-1">{t('chartTitle')}</h2>
         <ComparisonChart perStage={tot.perStage} />
-      </Card>
+      </div>
 
-      <SectionTitle>{t('diagnostic')}</SectionTitle>
-      {!hasData ? (
-        <Card><Empty icon={<BarChart3 className="size-7" />} title={t('noData')} body={t('noDataBody')} /></Card>
-      ) : (
-        <Card className="p-4 border-primary/30">
-          <div className="flex items-center gap-2 mb-2 text-primary font-bold"><Stethoscope className="size-4" />{t('diagnostic')}</div>
-          <ul className="space-y-2.5" data-testid="list-diagnostics">
+      <div className="rounded-[18px] bg-card border-2 border-primary/40 p-3">
+        <div className="flex items-center gap-2 mb-1.5 text-primary text-[16px] font-black"><Stethoscope className="size-5" />{t('diagnostic')}</div>
+        {!hasData ? (
+          <div className="flex items-center gap-3"><BarChart3 className="size-7 text-primary shrink-0" /><div><div className="text-[16px] font-black">{t('noData')}</div><div className="text-[14px] font-bold">{run ? t('noDataBody') : t('diagNoData')}</div></div></div>
+        ) : (
+          <ul className="space-y-2" data-testid="list-diagnostics">
             {diag.map((d, i) => (
-              <li key={i} className={cn('text-[14px] leading-snug ps-3 border-s-[3px]', d.tone === 'warn' ? 'border-accent font-semibold' : d.tone === 'ok' ? 'border-[hsl(150_40%_36%)]' : 'border-primary/40 text-muted-foreground')}>{d.text}</li>
+              <li key={i} className={cn('text-[15px] font-bold leading-snug ps-3 border-s-4 text-foreground', d.tone === 'warn' ? 'border-accent font-black' : d.tone === 'ok' ? 'border-[hsl(150_40%_36%)]' : 'border-primary')}>{d.text}</li>
             ))}
           </ul>
-        </Card>
-      )}
-      {!run && <p className="text-[12px] text-muted-foreground mt-2">{t('diagNoData')}</p>}
-
-      <Btn tone="ink" data-testid="button-analytics-report" disabled={!run} className="w-full mt-5" onClick={() => { if (run) { downloadReport(run, config, lang, session); notify(t('reportReady')); } }}>
-        <FileDown className="size-4" />{t('downloadReport')}
-      </Btn>
+        )}
+      </div>
+      {slot ? createPortal(download, slot) : null}
     </div>
   );
 }

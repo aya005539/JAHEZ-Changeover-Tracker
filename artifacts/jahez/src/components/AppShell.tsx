@@ -80,9 +80,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             <HardDrive className="size-3" />{t('localData')}
           </div>
       </header>
-      <main className={cn('flex-1 min-h-0 px-3 relative overflow-hidden pb-2', loc === '/dashboard' && !run ? 'production-viewport' : loc === '/dashboard' || loc === '/changeover' ? 'bold-screen' : 'compact-screen')}>
+      <main className={cn('flex-1 min-h-0 px-3 relative overflow-hidden pb-2', loc === '/dashboard' && !run ? 'production-viewport' : 'bold-screen')}>
         {loc === '/dashboard' && !run ? children : <FitView>{children}</FitView>}
       </main>
+      <div id="pinned-action" className="shrink-0 px-3 empty:hidden pb-2" />
       <div id="phone-overlays" className="absolute inset-0 z-50 pointer-events-none" />
       <ReadinessModal />
       {notice && (

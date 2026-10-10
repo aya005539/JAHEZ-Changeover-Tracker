@@ -37,3 +37,9 @@ The brief names JB-17 and JB-16 but supplies no numeric historical results.
 **Why:** Invented comparison values must not be represented as verified Jabareen Plast case-study measurements.
 
 **How to apply:** Label sample historical comparisons as illustrative until actual measurements are supplied.
+
+Reports should not restore the removed brand/tagline header or bottom disclaimer paragraphs. Keep illustrative identification beside historical comparisons instead.
+
+**Why:** The user explicitly requested a cleaner report while the supplied historical values remain unverified examples.
+
+**How to apply:** Keep report tables and logs free to paginate; the app's no-scroll constraint applies to the phone interface, not printed paper pages.

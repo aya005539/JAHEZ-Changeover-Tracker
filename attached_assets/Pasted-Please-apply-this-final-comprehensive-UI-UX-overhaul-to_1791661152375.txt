@@ -1,0 +1,20 @@
+Please apply this final comprehensive UI/UX overhaul to BOTH the "Analytics / التحليلات" screen, the "Settings / الإعدادات" screen, and the generated report layout simultaneously to ensure perfect visual sync and zero vertical scrolling across the entire app viewport:
+
+1. FOR THE IN-APP ANALYTICS SCREEN (تبويب التحليلات):
+   - Make all text labels, historical metrics, numbers, chart axis labels, and the dynamic diagnostic text ("التشخيص") much larger, bold, and solid dark for maximum contrast and readability from a distance. Eliminate any tiny, faint gray fonts.
+   - Slightly reduce the vertical height of the bar chart (by about 15%) to create enough breathing room for the bottom diagnostics text and text blocks to expand.
+   - Ensure the entire tab layout stays perfectly contained within a single fixed smartphone device frame viewport with ZERO scrollbars. The black "تحميل التقرير / Download Report" button must stay fixed and highly visible at the very bottom.
+
+2. FOR THE IN-APP SETTINGS SCREEN (تبويب الإعدادات):
+   - Make all text labels, dropdown menus, the 5 stage configuration text boxes (التحضير، الفك، التركيب...), and input items much larger, bold, and solid dark.
+   - Add clear line height and proper vertical spacing padding between the rows and configuration checklist elements below it so the inputs never look squashed or crammed together.
+   - Ensure the entire settings screen dynamically scales and fits perfectly into the same single fixed smartphone frame view without causing any vertical overflow or scrollbars.
+
+3. FOR THE GENERATED REPORT LAYOUT & PRINT FILE (ملف التقرير والطباعة):
+   - Change the report's main header title text from "تقرير تشغيلة الإنتاج" to become "تقرير كفاءة عملية التبديل الفني".
+   - Completely remove the small faint top sub-header text from the very top: "JAHEZ / جاهز – المتتبع التنبؤي الشامل لعمليات التبديل".
+   - Completely remove the two faint gray disclaimer lines at the very bottom ("أرقام JB-17 / JB-16 توضيحية فقط..." and "تقرير محاكاة - مستخدمون وهميون...").
+   - Fix the print CSS styling completely: Add strict page-break rules ("page-break-inside: avoid;" and container padding rules) to ensure that the entire report content, tables, custom delays (مثل: انكسار برغي), emergency logs, and comparison charts scale down beautifully and transition perfectly across pages without any text or data being cut off or hidden right after "برغي مكسور" during print preview.
+
+4. STABILITY:
+   - Ensure all data tables, history arrays, dynamic inputs, high-contrast configurations, and numbers remain fully functional and perfectly formatted for a clean presentation.

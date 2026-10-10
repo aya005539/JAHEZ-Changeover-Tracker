@@ -163,7 +163,7 @@ const en = {
   adminOnly: 'Supervisor access only',
   adminOnlyBody: 'Configuration is restricted to supervisor accounts.',
   // report
-  reportTitle: 'Production run report',
+  reportTitle: 'Changeover Efficiency Report',
   generated: 'Generated',
   runDetails: 'Run details',
   readiness: 'Readiness',
@@ -203,6 +203,11 @@ const en = {
   adjusted: 'Duration updated',
   incidentNow: 'Time stamped: now',
   stageStartedAt: 'Started {time}',
+  editLabel: 'Edit label',
+  editChecklist: 'Edit checklist',
+  itemsCount: '{n} items',
+  illustrativeShort: 'illustrative',
+  done: 'Done',
 };
 
 export type DictKey = keyof typeof en;
@@ -365,7 +370,7 @@ const ar: Record<DictKey, string> = {
   emptyList: 'لا شيء هنا بعد. أضف أول عنصر.',
   adminOnly: 'للمشرفين فقط',
   adminOnlyBody: 'الإعدادات متاحة لحسابات المشرفين فقط.',
-  reportTitle: 'تقرير تشغيلة الإنتاج',
+  reportTitle: 'تقرير كفاءة عملية التبديل الفني',
   generated: 'تاريخ الإنشاء',
   runDetails: 'تفاصيل التشغيلة',
   readiness: 'الجاهزية',
@@ -405,6 +410,11 @@ const ar: Record<DictKey, string> = {
   adjusted: 'تم تحديث المدة',
   incidentNow: 'الوقت: الآن',
   stageStartedAt: 'بدأت {time}',
+  editLabel: 'تعديل التسمية',
+  editChecklist: 'تعديل قائمة الجاهزية',
+  itemsCount: '{n} عناصر',
+  illustrativeShort: 'توضيحي',
+  done: 'تم',
 };
 
 export const dict: Record<Lang, Record<DictKey, string>> = { en, ar };

@@ -22,24 +22,44 @@ export function buildReportHtml(run: Run, config: Config, lang: Lang, session: S
   const delayRows = run.delays.map((x) => `<tr><td>${e(x.reason)}</td><td>${m(x.minutes)}</td></tr>`).join('') || `<tr><td colspan="2">${e(t('noDelays'))}</td></tr>`;
   const incRows = run.incidents.map((i) => `<tr><td>${e(t(`type_${i.type}` as DictKey))}</td><td>${d(i.at)}</td><td>${m(incidentMinutes(i, now))}</td><td>${e(isOngoing(i) ? t('ongoing') : t('resolved'))}</td></tr>`).join('') || `<tr><td colspan="4">${e(t('noIncidents'))}</td></tr>`;
 
+  const hist = (name: string) => `${e(name)} <span style="font-weight:700">(${e(t('illustrativeShort'))})</span>`;
+  const maxV = Math.max(1, ...JB16, ...JB17, ...tot.perStage.map((x) => x ?? 0));
+  const bar = (v: number | null | undefined, c: string) => `<div class="bar"><i style="width:${(((v ?? 0) / maxV) * 78).toFixed(1)}%;background:${c}"></i>${v == null ? '—' : m(v)}</div>`;
+  const chartRows = config.stages.map((s, i) => `<div class="crow"><div class="lbl">${e(label(s, lang))}</div><div>${bar(JB16[i], '#7d8a96')}${bar(JB17[i], '#12505b')}${bar(tot.perStage[i], '#f5a524')}</div></div>`).join('');
+
   return `<!DOCTYPE html><html lang="${lang}" dir="${dir}"><head><meta charset="utf-8"><title>${e(t('reportTitle'))} — JAHEZ</title>
 <style>
-@page{size:A4;margin:16mm}
-*{box-sizing:border-box}body{font-family:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;color:#1c2630;background:#f4f1ea;margin:0;padding:32px}
-.sheet{max-width:820px;margin:0 auto;background:#fbfaf6;padding:40px;border:1px solid #ddd6c8}
-header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px solid #1c2630;padding-bottom:16px;margin-bottom:8px}
-.stripe{height:8px;background:repeating-linear-gradient(-45deg,#f5a524 0 10px,#1c2630 10px 20px);margin-bottom:24px}
-h1{margin:0;font-size:28px;letter-spacing:-.5px}h2{font-size:14px;text-transform:uppercase;letter-spacing:1.5px;color:#1a5a66;margin:28px 0 8px}
-.muted{color:#5d6670;font-size:12px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:start;padding:8px 6px;border-bottom:1px solid #e3ddd0}th{font-size:11px;text-transform:uppercase;color:#5d6670}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.kpi{border:1px solid #e3ddd0;padding:12px}.kpi b{display:block;font-size:20px;margin-top:4px}
-.total{background:#1c2630;color:#fbfaf6;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;margin-top:16px}.total b{font-size:26px;color:#f5a524}
-.note{font-size:11px;color:#5d6670;border-inline-start:3px solid #f5a524;padding-inline-start:10px;margin-top:8px}
-.crit{color:#c0342a;font-weight:700}
-button{font:inherit;background:#1a5a66;color:#fff;border:0;padding:10px 18px;cursor:pointer}
-@media print{body{background:#fff;padding:0}.sheet{border:0;padding:0}.noprint{display:none}}
+@page{size:A4;margin:14mm 12mm}
+*{box-sizing:border-box}
+html,body{height:auto;overflow:visible}
+body{font-family:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;color:#141c24;background:#f4f1ea;margin:0;padding:28px;font-size:14px;line-height:1.5}
+.sheet{max-width:820px;margin:0 auto;background:#fbfaf6;padding:36px;border:1px solid #ddd6c8;overflow:visible}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:4px solid #141c24;padding-bottom:14px;margin-bottom:8px;break-inside:avoid;page-break-inside:avoid}
+.stripe{height:8px;background:repeating-linear-gradient(-45deg,#f5a524 0 10px,#141c24 10px 20px);margin-bottom:22px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1{margin:0;font-size:28px;font-weight:900;letter-spacing:-.3px}
+h2{font-size:15px;font-weight:900;color:#12505b;margin:26px 0 8px;break-after:avoid;page-break-after:avoid}
+.muted{color:#2c3640;font-size:13px;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14px;page-break-inside:auto}
+thead{display:table-header-group}tfoot{display:table-footer-group}
+tr,td,th{break-inside:avoid;page-break-inside:avoid}
+th,td{text-align:start;padding:8px 6px;border-bottom:1px solid #d9d2c3;vertical-align:top;word-break:break-word}
+th{font-size:12px;font-weight:800;color:#141c24;background:#efe9dc;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kpi{border:1px solid #d9d2c3;padding:10px 12px;break-inside:avoid;page-break-inside:avoid}.kpi b{display:block;font-size:18px;margin-top:2px}
+.block{break-inside:avoid;page-break-inside:avoid}
+.total{background:#141c24;color:#fbfaf6;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;margin-top:16px;break-inside:avoid;page-break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}.total b{font-size:26px;color:#f5a524}
+.chart{border:1px solid #d9d2c3;padding:12px 14px;break-inside:avoid;page-break-inside:avoid}
+.crow{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed #e3ddd0;break-inside:avoid;page-break-inside:avoid}
+.crow .lbl{font-weight:800;font-size:13px}
+.bar{height:12px;margin:2px 0;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;white-space:nowrap}
+.bar i{display:block;height:100%;min-width:2px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;font-weight:800;margin-bottom:8px}.legend span::before{content:'';display:inline-block;width:10px;height:10px;margin-inline-end:5px;background:var(--c);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.crit{color:#b02a20;font-weight:800}
+button{font:inherit;font-weight:700;background:#12505b;color:#fff;border:0;padding:10px 18px;cursor:pointer}
+@media print{body{background:#fff;padding:0}.sheet{border:0;padding:0;max-width:none}.noprint{display:none}}
 </style></head><body><div class="sheet">
 <div class="noprint" style="text-align:end;margin-bottom:16px"><button onclick="window.print()">${e(t('print'))}</button></div>
-<header><div><div class="muted">JAHEZ / جاهز — ${e(t('tagline'))}</div><h1>${e(t('reportTitle'))}</h1></div>
+<header><div><h1>${e(t('reportTitle'))}</h1></div>
 <div class="muted" style="text-align:end">${e(t('generated'))}: ${d(now)}<br>${e(t('preparedBy'))}: ${e(session?.email ?? '—')}</div></header>
 <div class="stripe"></div>
 <h2>${e(t('runDetails'))}</h2>
@@ -55,16 +75,17 @@ button{font:inherit;background:#1a5a66;color:#fff;border:0;padding:10px 18px;cur
 <div class="kpi"><span class="muted">${e(t('readiness'))}</span><b>${run.readyAt ? d(run.readyAt) : e(t('notConfirmed'))}</b></div>
 </div>
 ${run.endedBy ? `<p class="muted">${e(t(run.endedBy === 'override' ? 'endedBy_override' : 'endedBy_timer'))}</p>` : ''}
-<h2>${e(t('checklist'))}</h2><table>${checklistRows || `<tr><td>${e(t('checklistEmpty'))}</td></tr>`}</table>
-<h2>${e(t('stages'))}</h2><table><tr><th>#</th><th>${e(t('stage'))}</th><th>${e(t('actualStart'))}</th><th>${e(t('actualEnd'))}</th><th>${e(t('durationCol'))}</th></tr>${stageRows}</table>
-<h2>${e(t('delays'))}</h2><table><tr><th>${e(t('delayReason'))}</th><th>${e(t('durationCol'))}</th></tr>${delayRows}</table>
-<h2>${e(t('incidents'))}</h2><table><tr><th>${e(t('incidentType'))}</th><th>${e(t('incidentTime'))}</th><th>${e(t('stoppage'))}</th><th>${e(t('status'))}</th></tr>${incRows}</table>
+<h2>${e(t('checklist'))}</h2><table><tbody>${checklistRows || `<tr><td>${e(t('checklistEmpty'))}</td></tr>`}</tbody></table>
+<h2>${e(t('stages'))}</h2><table><thead><tr><th>#</th><th>${e(t('stage'))}</th><th>${e(t('actualStart'))}</th><th>${e(t('actualEnd'))}</th><th>${e(t('durationCol'))}</th></tr></thead><tbody>${stageRows}</tbody></table>
+<h2>${e(t('delays'))}</h2><table><thead><tr><th>${e(t('delayReason'))}</th><th>${e(t('durationCol'))}</th></tr></thead><tbody>${delayRows}</tbody></table>
+<h2>${e(t('incidents'))}</h2><table><thead><tr><th>${e(t('incidentType'))}</th><th>${e(t('incidentTime'))}</th><th>${e(t('stoppage'))}</th><th>${e(t('status'))}</th></tr></thead><tbody>${incRows}</tbody></table>
 ${run.incidents.some(isOngoing) ? `<p class="crit">${e(t('criticalTitle'))}</p>` : ''}
 <div class="total"><span>${e(t('totalChangeover'))}</span><b>${m(tot.total)}</b></div>
 <p class="muted">${e(t('totalBreakdown', { s: minutesLabel(tot.stages, lang), d: minutesLabel(tot.delays, lang), i: minutesLabel(tot.incidents, lang) }))}</p>
-<h2>${e(t('comparison'))} (${e(t('illustrative'))})</h2>
-<table><tr><th>${e(t('jb16'))}</th><th>${e(t('jb17'))}</th><th>${e(t('currentRun'))}</th></tr><tr><td>${m(sum(JB16))}</td><td>${m(sum(JB17))}</td><td>${m(tot.total)}</td></tr></table>
-<p class="note">${e(t('illustrativeNote'))}</p><p class="note">${e(t('reportNote'))}</p>
+<h2>${e(t('comparison'))}</h2>
+<table class="block"><thead><tr><th>${hist(t('jb16'))}</th><th>${hist(t('jb17'))}</th><th>${e(t('currentRun'))}</th></tr></thead><tbody><tr><td>${m(sum(JB16))}</td><td>${m(sum(JB17))}</td><td>${m(tot.total)}</td></tr></tbody></table>
+<h2>${e(t('chartTitle'))}</h2>
+<div class="chart"><div class="legend"><span style="--c:#7d8a96">${hist(t('jb16'))}</span><span style="--c:#12505b">${hist(t('jb17'))}</span><span style="--c:#f5a524">${e(t('currentRun'))}</span></div>${chartRows}</div>
 </div></body></html>`;
 }
 
