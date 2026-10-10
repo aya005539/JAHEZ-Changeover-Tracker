@@ -2,8 +2,8 @@ import { translate, type DictKey, type Lang } from './i18n';
 import { escapeHtml as e, dateTime, minutesLabel } from './format';
 import { JB16, JB17, incidentMinutes, isOngoing, label, runTimes, stageMinutes, sum, totals, type Config, type Run, type Session } from './model';
 
-export function buildReportHtml(run: Run, config: Config, lang: Lang, session: Session | null) {
-  const now = Date.now();
+export function buildReportHtml(run: Run, config: Config, lang: Lang, session: Session | null, at?: number) {
+  const now = at ?? Date.now();
   const t = (k: DictKey, v?: Record<string, string | number>) => translate(lang, k, v);
   const dir = lang === 'ar' ? 'rtl' : 'ltr';
   const rt = runTimes(run, now);
@@ -89,12 +89,12 @@ ${run.incidents.some(isOngoing) ? `<p class="crit">${e(t('criticalTitle'))}</p>`
 </div></body></html>`;
 }
 
-export function downloadReport(run: Run, config: Config, lang: Lang, session: Session | null) {
-  const html = buildReportHtml(run, config, lang, session);
+export function downloadReport(run: Run, config: Config, lang: Lang, session: Session | null, at?: number) {
+  const html = buildReportHtml(run, config, lang, session, at);
   const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  const d = new Date();
+  const d = new Date(at ?? Date.now());
   a.href = url;
   a.download = `jahez-report-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}.html`;
   document.body.appendChild(a);

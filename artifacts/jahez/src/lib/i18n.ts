@@ -208,6 +208,21 @@ const en = {
   itemsCount: '{n} items',
   illustrativeShort: 'illustrative',
   done: 'Done',
+  archiveTitle: 'Saved Reports Archive',
+  viewOverview: 'Overview',
+  viewArchive: 'Archive',
+  archiveEmpty: 'No archived reports yet. Starting a new production order saves the current run here.',
+  archiveError: 'Could not load the archive.',
+  retry: 'Retry',
+  archivedAt: 'Archived',
+  pageOf: 'Page {p} of {n}',
+  prev: 'Previous',
+  next: 'Next',
+  archiving: 'Saving to archive…',
+  archiveFailed: 'Archive save failed — the run was kept. Try again.',
+  archivedOk: 'Run saved to archive',
+  downloadFailed: 'Could not download this report.',
+  entryOf: '{i} of {n}',
 };
 
 export type DictKey = keyof typeof en;
@@ -415,6 +430,21 @@ const ar: Record<DictKey, string> = {
   itemsCount: '{n} عناصر',
   illustrativeShort: 'توضيحي',
   done: 'تم',
+  archiveTitle: 'أرشيف التقارير المعتمدة',
+  viewOverview: 'نظرة عامة',
+  viewArchive: 'الأرشيف',
+  archiveEmpty: 'لا توجد تقارير مؤرشفة بعد. بدء أمر إنتاج جديد يحفظ التشغيلة الحالية هنا.',
+  archiveError: 'تعذّر تحميل الأرشيف.',
+  retry: 'إعادة المحاولة',
+  archivedAt: 'أُرشف',
+  pageOf: 'صفحة {p} من {n}',
+  prev: 'السابق',
+  next: 'التالي',
+  archiving: 'جارٍ الحفظ في الأرشيف…',
+  archiveFailed: 'فشل حفظ الأرشيف — تم الإبقاء على التشغيلة. حاول مجدداً.',
+  archivedOk: 'تم حفظ التشغيلة في الأرشيف',
+  downloadFailed: 'تعذّر تحميل هذا التقرير.',
+  entryOf: '{i} من {n}',
 };
 
 export const dict: Record<Lang, Record<DictKey, string>> = { en, ar };

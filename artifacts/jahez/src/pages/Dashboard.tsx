@@ -5,6 +5,7 @@ import { useNow, useStore } from '@/lib/store';
 import { runTimes } from '@/lib/model';
 import { stopBuzzer } from '@/lib/audio';
 import { downloadReport } from '@/lib/report';
+import { archiveRun } from '@/lib/archive';
 import { dateTime, timeOnly } from '@/lib/format';
 import { ProductionForm } from '@/components/ProductionForm';
 import { Countdown } from '@/components/Countdown';
@@ -17,6 +18,8 @@ export default function Dashboard() {
   const now = useNow(1000);
   const [overrideOpen, setOverrideOpen] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
+  const [archiving, setArchiving] = useState(false);
+  const [archiveErr, setArchiveErr] = useState(false);
   const rt = run ? runTimes(run, now) : null;
   const alertActive = !!rt?.alertReached && !run?.readyAt;
   const pendingAfterEnd = rt?.phase === 'ended' && !run?.readyAt;
@@ -24,6 +27,22 @@ export default function Dashboard() {
   if (!run || !rt) return <ProductionForm />;
 
   const isAdmin = session?.role === 'admin';
+  const resetRun = async () => {
+    if (archiving) return;
+    setArchiving(true);
+    setArchiveErr(false);
+    try {
+      await archiveRun(run, config, session);
+      stopBuzzer();
+      setRun(null);
+      setResetOpen(false);
+      notify(t('archivedOk'));
+    } catch {
+      setArchiveErr(true);
+    } finally {
+      setArchiving(false);
+    }
+  };
   const override = () => {
     const at = Date.now();
     updateRun((r) => ({ ...r, endedAt: at, endedBy: 'override' }));
@@ -103,10 +122,11 @@ export default function Dashboard() {
           <Btn tone="ghost" onClick={() => setOverrideOpen(false)}>{t('cancel')}</Btn>
         </div>
       </Sheet>
-      <Sheet open={resetOpen} onClose={() => setResetOpen(false)} title={t('newRunConfirmTitle')}>
+      <Sheet open={resetOpen} onClose={() => { if (!archiving) { setResetOpen(false); setArchiveErr(false); } }} title={t('newRunConfirmTitle')}>
         <p className="text-sm text-muted-foreground">{t('newRunConfirmBody')}</p>
         <div className="grid gap-2 mt-5">
-          <Btn tone="primary" data-testid="button-confirm-new-run" onClick={() => { stopBuzzer(); setRun(null); setResetOpen(false); }}>{t('newRunDo')}</Btn>
+          {archiveErr && <p role="alert" data-testid="text-archive-error" className="text-[14px] font-bold text-destructive">{t('archiveFailed')}</p>}
+          <Btn tone="primary" data-testid="button-confirm-new-run" disabled={archiving} onClick={resetRun}>{archiving ? t('archiving') : t('newRunDo')}</Btn>
           <Btn tone="ghost" onClick={() => setResetOpen(false)}>{t('cancel')}</Btn>
         </div>
       </Sheet>

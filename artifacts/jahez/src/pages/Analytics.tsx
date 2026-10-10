@@ -7,12 +7,14 @@ import { minutesLabel } from '@/lib/format';
 import { downloadReport } from '@/lib/report';
 import { ComparisonChart } from '@/components/ComparisonChart';
 import { Btn } from '@/components/kit';
+import { ReportsArchive } from '@/components/ReportsArchive';
 import { cn } from '@/lib/utils';
 
 export default function Analytics() {
   const { t, lang, run, config, session, notify } = useStore();
   const now = useNow(5000);
   const [slot, setSlot] = useState<HTMLElement | null>(null);
+  const [view, setView] = useState<'overview' | 'archive'>('overview');
   useEffect(() => { setSlot(document.getElementById('pinned-action')); }, []);
   const tot = totals(run, config, now);
   const m = (x: number) => minutesLabel(Math.round(x * 10) / 10, lang);
@@ -49,7 +51,18 @@ export default function Analytics() {
 
   return (
     <div className="pt-1 space-y-2.5">
-      <h1 className="text-[22px] font-black tracking-tight leading-none">{t('anTitle')}</h1>
+      <div className="flex items-center justify-between gap-2">
+        <h1 className="text-[22px] font-black tracking-tight leading-none">{t('anTitle')}</h1>
+        <div className="flex rounded-full bg-muted p-1 border-2 border-foreground/10" role="tablist">
+          {(['overview', 'archive'] as const).map((v) => (
+            <button key={v} role="tab" aria-selected={view === v} data-testid={`tab-analytics-${v}`} onClick={() => setView(v)}
+              className={cn('h-9 px-3 rounded-full text-[13.5px] font-black', view === v ? 'bg-foreground text-background' : 'text-foreground')}>
+              {t(v === 'overview' ? 'viewOverview' : 'viewArchive')}
+            </button>
+          ))}
+        </div>
+      </div>
+      {view === 'archive' ? <ReportsArchive /> : (<>
 
       <div className="rounded-[22px] bg-foreground text-background px-4 pt-3.5 pb-3 relative overflow-hidden">
         <div className="absolute inset-x-0 top-0 h-1.5 hazard-stripe" />
@@ -92,7 +105,8 @@ export default function Analytics() {
           </ul>
         )}
       </div>
-      {slot ? createPortal(download, slot) : null}
+      </>)}
+      {slot && view === 'overview' ? createPortal(download, slot) : null}
     </div>
   );
 }

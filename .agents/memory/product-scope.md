@@ -43,3 +43,9 @@ Reports should not restore the removed brand/tagline header or bottom disclaimer
 **Why:** The user explicitly requested a cleaner report while the supplied historical values remain unverified examples.
 
 **How to apply:** Keep report tables and logs free to paginate; the app's no-scroll constraint applies to the phone interface, not printed paper pages.
+
+Starting a new run must save an immutable database-backed report snapshot before clearing the active run. Preserve original configuration, free-text delays, incidents, timestamps, and totals.
+
+**Why:** The user requested a permanent archive and specifically required historical text and numeric details to survive reset and later configuration edits.
+
+**How to apply:** Block reset on save failure, make retries idempotent, freeze time-dependent totals at archive time, and paginate the archive rather than scroll. The shared archive currently retains intentional demo access, not production authentication.
