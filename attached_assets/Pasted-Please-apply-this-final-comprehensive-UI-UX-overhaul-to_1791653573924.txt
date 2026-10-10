@@ -1,0 +1,21 @@
+Please apply this final comprehensive UI/UX overhaul to the application to fix all readability, text overlapping, and layout issues simultaneously, ensuring a single, fixed view with ZERO vertical scrolling:
+
+1. ACTIVE PRODUCTION DASHBOARD & METRICS FIX (الرئيسية Tab):
+   - Under the circular countdown timer, redesign the three metric cards ("كمية الإنتاج المستهدفة", "مدة الإنتاج المتوقعة", "تنبيه قبل") to eliminate overlapping texts and small font sizes. 
+   - Give these cards a clean mobile layout, adequate padding, clear dark fonts, and dynamic typography so that numbers, titles, and units (مثل: دقيقة, قطعة) are perfectly legible and never overlap or truncate.
+
+2. DYNAMIC CHECKLIST & POPUPS (الرئيسية Alert State):
+   - Completely remove the checklist from the main screen space to avoid layout squeezing.
+   - When the proactive alert triggers and the buzzer sounds, open a prominent, clean, screen-covering Mobile Popup (Modal). Inside this modal, display the plastic factory checklist items in large, bold, high-contrast text.
+   - When the worker checks all items and submits, show a beautiful green Success Modal saying "✅ تم تأكيد الجاهزية الكاملة بنجاح!" with a close button to return to a clean, stable main dashboard.
+
+3. CHANGEOVER LOG REDESIGN & TIME CORRECTION (التبديل Tab):
+   - Clean up the current cluttered layout. Completely remove the faint gray text and the complex browser date/time pickers.
+   - Redesign the 5 plastic factory stages as modern, high-contrast, clickable list cards. 
+   - Replace manual time entry with a smart "Start/Stop" button system for each stage (e.g., clicking "▶️ بدء" stamps the current time, clicking "🛑 إيقاف" saves the stage duration).
+   - Next to each stage timer, add a small edit icon or button (✏️ تعديل / Adjust). If clicked, it opens a small popup allowing the worker to manually adjust or correct the logged minutes (e.g., if they forgot to press stop for 2 minutes, they can manually add or subtract minutes to keep data accurate).
+   - Make all text labels and stage titles very large, bold, and solid dark for maximum readability.
+   - Ensure the "تسجيل حادثة طارئة" button is clean and highly visible.
+
+4. GLOBAL VIEWPORT ENFORCEMENT:
+   - Systematically reduce padding, margins, and component gaps across ALL tabs (الرئيسية, التبديل, التحليلات, الإعدادات) so that every single screen stays perfectly contained within the smartphone device frame viewport area with zero scrolling.

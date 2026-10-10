@@ -86,3 +86,24 @@ export function totals(run: Run | null, config: Config, now: number) {
   const incidents = sum(run.incidents.map((i) => incidentMinutes(i, now)));
   return { stages, delays, incidents, total: stages + delays + incidents, perStage };
 }
+
+export type StageState = 'idle' | 'running' | 'done' | 'invalid';
+export function stageState(log?: StageLog): StageState {
+  if (!log || log.start == null) return 'idle';
+  if (log.end == null) return 'running';
+  return log.end < log.start ? 'invalid' : 'done';
+}
+/** Live minutes for a stage: running timers count to `now`. */
+export function stageLiveMinutes(log: StageLog | undefined, now: number) {
+  const st = stageState(log);
+  if (st === 'running' && log?.start != null) return Math.max(0, (now - log.start) / 60000);
+  return stageMinutes(log);
+}
+/** Corrects a stopped stage by rewriting end = start + total (keeps start/end model consistent everywhere). */
+export function withStageTotal(log: StageLog | undefined, totalMin: number, now: number): StageLog {
+  const ms = Math.round(totalMin * 60000);
+  if (log?.start != null && log.end != null && log.end >= log.start) return { start: log.start, end: log.start + ms };
+  if (log?.start != null && log.end == null) return { start: log.start, end: log.start + ms };
+  const end = log?.end ?? now;
+  return { start: end - ms, end };
+}

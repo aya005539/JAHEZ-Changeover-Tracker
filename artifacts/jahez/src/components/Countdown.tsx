@@ -16,7 +16,7 @@ export function Countdown({ run, now }: { run: Run; now: number }) {
   const statusLabel = rt.phase === 'scheduled' ? t('statusScheduled') : rt.phase === 'running' ? t('statusRunning') : t('statusEnded');
 
   return (
-    <div className={cn('relative rounded-[26px] p-5 overflow-hidden text-background transition-colors', hot ? 'bg-[hsl(6_60%_22%)]' : 'bg-foreground')}>
+    <div className={cn('relative rounded-[26px] px-4 py-3 overflow-hidden text-background transition-colors', hot ? 'bg-[hsl(6_60%_22%)]' : 'bg-foreground')}>
       <div className="flex items-center justify-between">
         <span className="inline-flex items-center gap-2 text-[12px] font-bold uppercase tracking-[.12em]" data-testid="status-phase">
           <span className="relative size-2.5">
@@ -25,10 +25,10 @@ export function Countdown({ run, now }: { run: Run; now: number }) {
           </span>
           {statusLabel}
         </span>
-        <span className="text-[11px] text-background/55 font-num">{t('alertAt')} {timeOnly(rt.alertAt, lang)}</span>
+        <span className="text-[12px] font-bold text-background/80 font-num">{t('alertAt')} {timeOnly(rt.alertAt, lang)}</span>
       </div>
 
-      <div className="relative mx-auto mt-3 size-[210px]">
+      <div className="relative mx-auto mt-1 size-[176px]">
         <svg viewBox="0 0 200 200" className="absolute inset-0 -rotate-90">
           {Array.from({ length: ticks }).map((_, i) => {
             const f = i / ticks;
@@ -42,10 +42,10 @@ export function Countdown({ run, now }: { run: Run; now: number }) {
           })}
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-          <span className="text-[11px] uppercase tracking-[.14em] text-background/55 max-w-[130px] leading-tight">
+          <span className="text-[12px] font-bold text-background/80 max-w-[120px] leading-tight">
             {rt.phase === 'scheduled' ? t('startsIn') : rt.phase === 'ended' ? t('endedAt') : t('remaining')}
           </span>
-          <span dir="ltr" data-testid="text-countdown" className={cn('font-num font-bold mt-1', display.length > 5 ? 'text-[34px]' : 'text-[46px]', hot && 'text-[hsl(6_90%_70%)]')}>
+          <span dir="ltr" data-testid="text-countdown" className={cn('font-num font-bold mt-1 whitespace-nowrap', rt.phase === 'ended' || display.length > 5 ? 'text-[30px]' : 'text-[42px]', hot && 'text-[hsl(6_90%_70%)]')}>
             {rt.phase === 'ended' ? timeOnly(rt.end, lang) : display}
           </span>
         </div>

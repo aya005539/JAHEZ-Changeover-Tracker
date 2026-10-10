@@ -1,45 +1,57 @@
+import { useState } from 'react';
+import { Play, Square, Pencil } from 'lucide-react';
 import { useStore } from '@/lib/store';
-import { label, stageMinutes, type Label, type StageLog } from '@/lib/model';
-import { fromLocalInput, minutesLabel, toLocalInput } from '@/lib/format';
-import { Card, inputCls } from './kit';
+import { label, stageLiveMinutes, stageState, type Label, type StageLog } from '@/lib/model';
+import { clock, minutesLabel, timeOnly } from '@/lib/format';
+import { StageAdjustSheet } from './StageAdjustSheet';
 import { cn } from '@/lib/utils';
 
-export function StageRow({ stage, index, log }: { stage: Label; index: number; log?: StageLog }) {
+export function StageRow({ stage, index, log, now }: { stage: Label; index: number; log?: StageLog; now: number }) {
   const { t, lang, updateRun } = useStore();
-  const mins = stageMinutes(log);
-  const bad = log?.start != null && log?.end != null && log.end < log.start;
+  const [adjust, setAdjust] = useState(false);
+  const state = stageState(log);
+  const mins = stageLiveMinutes(log, now);
 
-  const set = (field: 'start' | 'end', value: number | null) =>
-    updateRun((r) => {
-      const prev = r.stageLogs[stage.id] ?? { start: null, end: null };
-      return { ...r, stageLogs: { ...r.stageLogs, [stage.id]: { ...prev, [field]: value } } };
-    });
+  const set = (next: StageLog) => updateRun((r) => ({ ...r, stageLogs: { ...r.stageLogs, [stage.id]: next } }));
+  const start = () => set({ start: Date.now(), end: null });
+  const stop = () => { const at = Date.now(); set({ start: log?.start ?? at, end: at }); };
 
-  const input = (field: 'start' | 'end', lbl: string) => {
-    const v = log?.[field] ?? null;
-    return (
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center justify-between mb-1">
-          <span className="text-[11px] font-semibold uppercase tracking-[.08em] text-muted-foreground">{lbl}</span>
-          <button data-testid={`button-now-${field}-${stage.id}`} onClick={() => set(field, Date.now())} className="text-[11px] font-bold text-primary px-1.5 py-0.5 rounded">{t('nowBtn')}</button>
-        </div>
-        <input data-testid={`input-${field}-${stage.id}`} type="datetime-local" value={v != null ? toLocalInput(v) : ''} onChange={(e) => set(field, fromLocalInput(e.target.value))}
-          className={cn(inputCls(field === 'end' && bad), 'text-[12.5px] px-2 min-h-11')} />
-      </div>
-    );
-  };
+  const status =
+    state === 'running' ? t('stageStartedAt', { time: timeOnly(log?.start, lang) })
+    : state === 'done' ? t('stageDone')
+    : state === 'invalid' ? t('stageInvalid')
+    : t('stageIdle');
 
   return (
-    <Card className="p-3.5">
-      <div className="flex items-center gap-3 mb-3">
-        <span className={cn('size-8 rounded-xl grid place-items-center font-num font-bold text-sm', mins != null ? 'bg-primary text-primary-foreground' : 'bg-muted')}>{index + 1}</span>
-        <span className="flex-1 font-bold text-[15px]">{label(stage, lang)}</span>
-        <span className={cn('font-num text-[13px] font-bold', mins != null ? 'text-foreground' : 'text-muted-foreground')} data-testid={`text-stage-duration-${stage.id}`}>
-          {mins != null ? minutesLabel(mins, lang) : t('notLogged')}
-        </span>
+    <div data-testid={`card-stage-${stage.id}`}
+      className={cn('rounded-[18px] border-2 px-2.5 py-2 flex items-center gap-2.5 transition-colors',
+        state === 'running' ? 'bg-accent/25 border-accent' : state === 'done' ? 'bg-card border-primary/50' : state === 'invalid' ? 'bg-destructive/8 border-destructive/60' : 'bg-card border-foreground/15')}>
+      <span className={cn('size-9 shrink-0 rounded-xl grid place-items-center font-num font-black text-[16px]',
+        state === 'done' ? 'bg-primary text-primary-foreground' : state === 'running' ? 'bg-foreground text-accent' : 'bg-muted text-foreground')}>{index + 1}</span>
+      <div className="flex-1 min-w-0">
+        <div className="text-[16.5px] font-black leading-tight text-foreground">{label(stage, lang)}</div>
+        <div className="flex items-baseline gap-2 mt-0.5 flex-wrap">
+          <span dir="ltr" className={cn('font-num font-black text-[17px] leading-none', state === 'idle' && 'text-foreground/45')} data-testid={`text-stage-duration-${stage.id}`}>
+            {state === 'running' && log?.start != null ? clock(now - log.start) : mins != null ? minutesLabel(mins, lang) : '—'}
+          </span>
+          <span className={cn('text-[12px] font-extrabold', state === 'running' ? 'text-[hsl(32_80%_28%)]' : state === 'invalid' ? 'text-destructive' : 'text-foreground/70')}>{status}</span>
+        </div>
       </div>
-      <div className="flex gap-2">{input('start', t('actualStart'))}{input('end', t('actualEnd'))}</div>
-      {bad && <p role="alert" className="text-[12px] text-destructive font-medium mt-1.5">{t('errEndBeforeStart')}</p>}
-    </Card>
+      {state === 'idle' && (
+        <button data-testid={`button-stage-start-${stage.id}`} onClick={start} className="shrink-0 h-11 px-3.5 rounded-xl bg-primary text-primary-foreground font-black text-[15px] inline-flex items-center gap-1.5 active:scale-95">
+          <Play className="size-4 fill-current" />{t('stageStart')}
+        </button>
+      )}
+      {state === 'running' && (
+        <button data-testid={`button-stage-stop-${stage.id}`} onClick={stop} className="shrink-0 h-11 px-3.5 rounded-xl bg-destructive text-destructive-foreground font-black text-[15px] inline-flex items-center gap-1.5 active:scale-95">
+          <Square className="size-4 fill-current" />{t('stageStop')}
+        </button>
+      )}
+      <button data-testid={`button-stage-adjust-${stage.id}`} onClick={() => setAdjust(true)} aria-label={t('stageAdjust')}
+        className={cn('shrink-0 h-11 rounded-xl border-2 border-foreground/20 bg-background font-black text-[13px] inline-flex items-center justify-center gap-1 active:scale-95', state === 'idle' || state === 'running' ? 'w-11' : 'px-3')}>
+        <Pencil className="size-4" />{state !== 'idle' && state !== 'running' && t('stageAdjust')}
+      </button>
+      <StageAdjustSheet stage={stage} log={log} open={adjust} onClose={() => setAdjust(false)} />
+    </div>
   );
 }

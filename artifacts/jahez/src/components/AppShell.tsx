@@ -6,6 +6,7 @@ import { runTimes } from '@/lib/model';
 import { startBuzzer, stopBuzzer } from '@/lib/audio';
 import { cn } from '@/lib/utils';
 import { FitView } from './FitView';
+import { ReadinessModal } from './ReadinessChecklist';
 
 export function LangToggle({ className }: { className?: string }) {
   const { lang, setLang, t } = useStore();
@@ -79,10 +80,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             <HardDrive className="size-3" />{t('localData')}
           </div>
       </header>
-      <main className={cn('flex-1 min-h-0 px-3 relative overflow-hidden pb-2', loc === '/dashboard' && !run ? 'production-viewport' : 'compact-screen')}>
+      <main className={cn('flex-1 min-h-0 px-3 relative overflow-hidden pb-2', loc === '/dashboard' && !run ? 'production-viewport' : loc === '/dashboard' || loc === '/changeover' ? 'bold-screen' : 'compact-screen')}>
         {loc === '/dashboard' && !run ? children : <FitView>{children}</FitView>}
       </main>
       <div id="phone-overlays" className="absolute inset-0 z-50 pointer-events-none" />
+      <ReadinessModal />
       {notice && (
         <div key={notice.id} className={cn('absolute z-50 left-4 right-4 bottom-[92px] rounded-2xl px-4 py-3 text-sm font-semibold rise shadow-lg', notice.tone === 'danger' ? 'bg-destructive text-destructive-foreground' : 'bg-foreground text-background')} data-testid="status-notice">
           {notice.text}

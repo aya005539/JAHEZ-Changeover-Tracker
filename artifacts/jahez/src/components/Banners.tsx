@@ -1,25 +1,22 @@
 import { Link } from 'wouter';
-import { AlertTriangle, Siren, ChevronDown } from 'lucide-react';
+import { AlertTriangle, Siren, ChevronRight } from 'lucide-react';
 import { useStore } from '@/lib/store';
 import { incidentMinutes, isOngoing, type Run } from '@/lib/model';
 import { minutesLabel, timeOnly } from '@/lib/format';
 import type { DictKey } from '@/lib/i18n';
-import { cn } from '@/lib/utils';
 
-export function ReadinessAlert({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+export function ReadinessAlert({ onOpen, ended }: { onOpen: () => void; ended?: boolean }) {
   const { t } = useStore();
   return (
-    <button data-testid="button-alert-banner" onClick={onToggle} className="w-full text-start rounded-[22px] overflow-hidden bg-accent text-accent-foreground shadow-[0_14px_30px_-14px_hsl(39_96%_40%)] rise">
-      <div className="h-2 hazard-stripe stripe-move" />
-      <div className="p-4 flex gap-3">
-        <div className="relative size-11 shrink-0">
-          <span className="absolute inset-0 rounded-full bg-foreground/30 pulse-ring" />
+    <button data-testid="button-alert-banner" onClick={onOpen} className="w-full text-start rounded-[20px] overflow-hidden bg-accent text-accent-foreground shadow-[0_12px_26px_-14px_hsl(39_96%_40%)] rise">
+      <div className="h-2 hazard-stripe" />
+      <div className="px-3 py-2.5 flex items-center gap-3">
+        <div className="relative size-10 shrink-0">
+          {!ended && <span className="absolute inset-0 rounded-full bg-foreground/30 pulse-ring" />}
           <span className="absolute inset-0 rounded-full bg-foreground text-accent grid place-items-center"><AlertTriangle className="size-5" /></span>
         </div>
-        <div className="flex-1">
-          <p className="font-extrabold text-[15px] leading-snug" data-testid="text-alert-message">{t('alertBanner')}</p>
-          <p className="text-[12px] font-semibold mt-1.5 opacity-75 flex items-center gap-1">{t('alertTapHint')}<ChevronDown className={cn('size-3.5 transition-transform', open && 'rotate-180')} /></p>
-        </div>
+        <p className="flex-1 font-black text-[15px] leading-tight" data-testid="text-alert-message">{ended ? t('readyPending') : t('checklist')}</p>
+        <span className="shrink-0 rounded-full bg-foreground text-accent px-3 py-1.5 text-[13px] font-black inline-flex items-center gap-1">{t('reopenChecklist')}<ChevronRight className="size-4 rtl:-scale-x-100" /></span>
       </div>
     </button>
   );

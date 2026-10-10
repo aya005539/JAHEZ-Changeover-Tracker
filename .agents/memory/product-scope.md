@@ -20,6 +20,12 @@ All tabs (dashboard, changeover, analytics, configuration) and forms must fit in
 
 **How to apply:** Compact spacing first, then dynamically fit content to available height. Include dialogs, expanded lists, errors, and both language directions. Keep navigation outside scaled content.
 
+Readiness checklists belong in a full-screen popup, not inline on the dashboard. Changeover stages use Start/Stop and manual minutes correction rather than date/time inputs.
+
+**Why:** The user requested these interactions to avoid squeezed layouts and improve worker readability and timing accuracy.
+
+**How to apply:** Preserve large, bold, high-contrast labels and complete metric units; keep adjustments consistent with report and analytics totals.
+
 The user requests Arabic and English for the whole interface, with instantaneous RTL/LTR changes, and explicitly requests two mock roles rather than production identity management.
 
 **Why:** Bilingual operation and role-based demonstration are critical requirements in the supplied brief.
