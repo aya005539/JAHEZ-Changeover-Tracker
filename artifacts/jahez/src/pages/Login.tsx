@@ -31,8 +31,8 @@ export default function Login() {
   const fill = (i: number) => { setEmail(USERS[i].email); setPassword(USERS[i].password); setErrs({}); };
 
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar flex flex-col">
-      <div className="relative bg-foreground text-background px-6 pt-4 pb-10 overflow-hidden">
+    <div className="login-screen flex-1 min-h-0 overflow-hidden flex flex-col">
+      <div className="login-hero relative shrink-0 bg-foreground text-background overflow-hidden">
         <div className="absolute inset-x-0 bottom-0 h-2 hazard-stripe stripe-move" />
         <svg className="absolute -bottom-10 ltr:-right-12 rtl:-left-12 opacity-[.12]" width="220" height="220" viewBox="0 0 100 100" aria-hidden>
           <g fill="none" stroke="hsl(39 96% 54%)" strokeWidth="2">
@@ -56,12 +56,12 @@ export default function Login() {
         <p className="mt-2 text-[13px] text-background/60 rise" style={{ animationDelay: '140ms' }}>{t('tagline')}</p>
       </div>
 
-      <form onSubmit={submit} noValidate className="px-6 pt-7 pb-6 space-y-4 rise" style={{ animationDelay: '200ms' }}>
+      <form onSubmit={submit} noValidate className="login-form rise" style={{ animationDelay: '200ms' }}>
         <p className="text-sm text-muted-foreground -mt-1">{t('loginSub')}</p>
-        <Field label={t('email')} error={errs.email ? t('errEmail') : undefined}>
+        <Field label={t('email')}>
           <TextInput data-testid="input-email" type="email" dir="ltr" autoComplete="username" value={email} error={errs.email || errs.creds} onChange={(e) => setEmail(e.target.value)} placeholder="name@factory.com" />
         </Field>
-        <Field label={t('password')} error={errs.password ? t('errPassword') : undefined}>
+        <Field label={t('password')}>
           <div className="relative">
             <TextInput data-testid="input-password" type={show ? 'text' : 'password'} dir="ltr" autoComplete="current-password" value={password} error={errs.password || errs.creds} onChange={(e) => setPassword(e.target.value)} className="pe-12" />
             <button type="button" data-testid="button-toggle-password" onClick={() => setShow(!show)} className="absolute top-1/2 -translate-y-1/2 end-1 size-10 grid place-items-center text-muted-foreground">
@@ -69,12 +69,14 @@ export default function Login() {
             </button>
           </div>
         </Field>
-        {errs.creds && <div role="alert" data-testid="text-login-error" className="rounded-xl bg-destructive/10 text-destructive text-sm font-semibold px-3.5 py-3 shake">{t('errCreds')}</div>}
+        <div role="alert" data-testid="text-login-error" className="login-error text-destructive font-semibold">
+          {errs.email ? t('errEmail') : errs.password ? t('errPassword') : errs.creds ? t('errCreds') : ''}
+        </div>
         <Btn type="submit" data-testid="button-sign-in" className="w-full">
           {t('signIn')} <ArrowRight className="size-4 rtl:-scale-x-100" />
         </Btn>
 
-        <div className="pt-3">
+        <div className="login-demo">
           <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[.14em] text-primary mb-2.5">
             <span className="h-px flex-1 bg-border" />{t('demoAccess')}<span className="h-px flex-1 bg-border" />
           </div>

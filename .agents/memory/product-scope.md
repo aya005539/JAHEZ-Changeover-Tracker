@@ -8,6 +8,12 @@ JAHEZ is a web application whose entire interactive UI must stay inside a realis
 
 **How to apply:** Keep dialogs, navigation, and future screens within that container; printable reports can use a paper layout.
 
+The login screen must be a single fixed view without vertical scrolling. Keep the bold bilingual brand centered and the language toggle physically on the left in either language.
+
+**Why:** The user explicitly requested a balanced header and all login elements visible together inside the phone.
+
+**How to apply:** Size login content and gaps to available frame height, reserve space for validation feedback, and preserve these constraints when adding login content.
+
 The user requests Arabic and English for the whole interface, with instantaneous RTL/LTR changes, and explicitly requests two mock roles rather than production identity management.
 
 **Why:** Bilingual operation and role-based demonstration are critical requirements in the supplied brief.
