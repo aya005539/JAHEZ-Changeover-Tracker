@@ -16,10 +16,10 @@ export function PhoneFrame({ children }: { children: ReactNode }) {
         <span className="absolute -left-[3px] top-[31%] w-[3px] h-16 rounded-l bg-[hsl(210_14%_22%)]" />
         <span className="absolute -right-[3px] top-[27%] w-[3px] h-20 rounded-r bg-[hsl(210_14%_22%)]" />
         <div dir={dir} className="screen-grain relative h-full w-full rounded-[46px] overflow-hidden bg-background flex flex-col isolate">
-          <div dir="ltr" className="relative z-40 h-11 shrink-0 flex items-center justify-between px-7 text-[13px] font-semibold">
-            <span className="font-num">{time}</span>
-            <span className="absolute left-1/2 -translate-x-1/2 top-2 w-[104px] h-[30px] rounded-full bg-[hsl(210_25%_6%)]" />
-            <span className="flex items-center gap-1"><Signal className="size-3.5" /><Wifi className="size-3.5" /><BatteryFull className="size-4" /></span>
+          <div dir="ltr" className="relative z-40 h-14 pt-2 shrink-0 grid grid-cols-[1fr_minmax(0,104px)_1fr] items-center gap-2 px-5 text-[13px] leading-none font-semibold">
+            <span className="font-num justify-self-center whitespace-nowrap">{time}</span>
+            <span aria-hidden="true" className="h-[28px] w-full rounded-full bg-[hsl(210_25%_6%)]" />
+            <span className="flex items-center justify-self-center gap-1"><Signal className="size-3.5 shrink-0" /><Wifi className="size-3.5 shrink-0" /><BatteryFull className="size-4 shrink-0" /></span>
           </div>
           <div className="relative flex-1 min-h-0 flex flex-col">{children}</div>
           <div className="absolute bottom-1.5 left-1/2 -translate-x-1/2 w-32 h-1 rounded-full bg-foreground/70 z-50 pointer-events-none" />
