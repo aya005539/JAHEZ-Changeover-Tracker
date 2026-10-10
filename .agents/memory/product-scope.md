@@ -14,6 +14,12 @@ The login screen must be a single fixed view without vertical scrolling. Keep th
 
 **How to apply:** Size login content and gaps to available frame height, reserve space for validation feedback, and preserve these constraints when adding login content.
 
+The new production order form must also fit in a single fixed view without vertical scrolling.
+
+**Why:** The user requested the same compact, scroll-free treatment as login.
+
+**How to apply:** Adapt form spacing and controls to available phone height without removing inputs or the start action; do not restrict longer run checklists or logs.
+
 The user requests Arabic and English for the whole interface, with instantaneous RTL/LTR changes, and explicitly requests two mock roles rather than production identity management.
 
 **Why:** Bilingual operation and role-based demonstration are critical requirements in the supplied brief.

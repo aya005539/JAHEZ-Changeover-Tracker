@@ -43,7 +43,7 @@ function AlertController() {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { t, session, setSession, notice } = useStore();
+  const { t, session, setSession, notice, run } = useStore();
   const [loc, setLoc] = useLocation();
   const tabs = [
     { href: '/dashboard', icon: Gauge, label: t('tabDashboard'), id: 'dashboard' },
@@ -78,7 +78,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <HardDrive className="size-3" />{t('localData')}
           </div>
       </header>
-      <main className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pb-6 relative">{children}</main>
+      <main className={cn('flex-1 min-h-0 px-4 relative', loc === '/dashboard' && !run ? 'production-viewport overflow-hidden pb-2' : 'overflow-y-auto no-scrollbar pb-6')}>{children}</main>
       {notice && (
         <div key={notice.id} className={cn('absolute z-50 left-4 right-4 bottom-[92px] rounded-2xl px-4 py-3 text-sm font-semibold rise shadow-lg', notice.tone === 'danger' ? 'bg-destructive text-destructive-foreground' : 'bg-foreground text-background')} data-testid="status-notice">
           {notice.text}

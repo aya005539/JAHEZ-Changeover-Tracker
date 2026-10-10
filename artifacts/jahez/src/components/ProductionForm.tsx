@@ -36,15 +36,15 @@ export function ProductionForm() {
   const set = (k: keyof typeof v) => (e: ChangeEvent<HTMLInputElement>) => setV({ ...v, [k]: e.target.value });
 
   return (
-    <form onSubmit={submit} noValidate className="rise">
-      <div className="flex items-start gap-3 mt-3 mb-4">
+    <form onSubmit={submit} noValidate className="production-form rise">
+      <div className="production-heading flex items-start gap-3">
         <div className="size-11 rounded-2xl bg-accent grid place-items-center shrink-0"><Factory className="size-5" /></div>
         <div>
           <h1 className="text-[22px] font-black tracking-tight leading-tight">{t('newOrder')}</h1>
           <p className="text-[13px] text-muted-foreground mt-0.5">{t('newOrderSub')}</p>
         </div>
       </div>
-      <Card className="p-4 space-y-4">
+      <Card className="production-fields">
         <Field label={t('startTime')} error={errs.start && t(errs.start)}>
           <TextInput data-testid="input-start-time" type="datetime-local" value={v.start} onChange={set('start')} error={!!errs.start} />
         </Field>
@@ -56,7 +56,7 @@ export function ProductionForm() {
             <TextInput data-testid="input-target" inputMode="numeric" value={v.target} onChange={set('target')} error={!!errs.target} className="font-num" />
           </Field>
         </div>
-        <div className="rounded-2xl bg-accent/12 border border-accent/40 p-3">
+        <div className="production-lead rounded-2xl bg-accent/12 border border-accent/40">
           <Field label={t('leadTime')} hint={t('leadHint')} error={errs.lead && t(errs.lead)}>
             <TextInput data-testid="input-lead" inputMode="numeric" value={v.lead} onChange={set('lead')} error={!!errs.lead} className="font-num bg-card" />
           </Field>
