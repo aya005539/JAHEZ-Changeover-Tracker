@@ -42,15 +42,15 @@ export default function Login() {
             ))}
           </g>
         </svg>
-        <div className="flex items-center justify-between rise">
-          <div className="flex items-center gap-2.5">
-            <BrandMark size={40} />
-            <div className="leading-tight">
+        <div dir="ltr" className="relative grid grid-cols-[80px_minmax(0,1fr)_80px] items-center gap-2 rise">
+          <LangToggle className="justify-self-start whitespace-nowrap px-2 bg-background/10 border-background/15 text-background" />
+            <div className="min-w-0 text-center leading-tight">
               <div className="font-black text-xl tracking-tight">JAHEZ</div>
-              <div className="text-[13px] text-background/60 font-['IBM_Plex_Sans_Arabic']">جاهز</div>
+              <div lang="ar" className="text-[15px] font-black font-['IBM_Plex_Sans_Arabic']">جاهز</div>
             </div>
+          <div className="justify-self-end">
+            <BrandMark size={36} />
           </div>
-          <LangToggle className="bg-background/10 border-background/15 text-background" />
         </div>
         <h1 className="mt-9 text-[28px] leading-[1.12] font-black tracking-tight rise" style={{ animationDelay: '80ms' }}>{t('loginTitle')}</h1>
         <p className="mt-2 text-[13px] text-background/60 rise" style={{ animationDelay: '140ms' }}>{t('tagline')}</p>

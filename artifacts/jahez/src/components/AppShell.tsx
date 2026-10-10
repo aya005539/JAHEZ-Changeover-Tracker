@@ -4,7 +4,6 @@ import { Gauge, Wrench, BarChart3, SlidersHorizontal, LogOut, Languages, HardDri
 import { useNow, useStore } from '@/lib/store';
 import { runTimes } from '@/lib/model';
 import { startBuzzer, stopBuzzer } from '@/lib/audio';
-import { BrandMark } from './Brand';
 import { cn } from '@/lib/utils';
 
 export function LangToggle({ className }: { className?: string }) {
@@ -55,27 +54,29 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <>
       <AlertController />
-      <header className="shrink-0 px-4 pb-2 pt-1 flex items-center gap-2.5">
-        <BrandMark size={34} />
-        <div className="flex-1 min-w-0 leading-tight">
-          <div className="font-black tracking-tight text-[17px]">JAHEZ <span className="text-muted-foreground font-semibold">/ جاهز</span></div>
-          <div className="text-[11px] text-muted-foreground truncate flex items-center gap-1" data-testid="text-session">
+      <header className="shrink-0 px-4 pb-2 pt-1">
+        <div dir="ltr" className="grid grid-cols-[80px_minmax(0,1fr)_80px] items-center gap-2">
+          <LangToggle className="justify-self-start whitespace-nowrap px-2" />
+          <div className="min-w-0 text-center font-black leading-tight">
+            <div className="tracking-tight text-[19px]">JAHEZ</div>
+            <div lang="ar" className="text-[15px] font-black">جاهز</div>
+          </div>
+          <button
+            data-testid="button-logout"
+            aria-label={t('logout')}
+            title={t('logout')}
+            onClick={() => { stopBuzzer(); setSession(null); setLoc('/'); }}
+            className="size-9 justify-self-end rounded-full bg-card border border-card-border grid place-items-center active:scale-95"
+          >
+            <LogOut className="size-4" />
+          </button>
+        </div>
+          <div className="mt-2 text-[11px] text-muted-foreground flex flex-wrap justify-center items-center gap-1" data-testid="text-session">
             <span className={cn('inline-block size-1.5 rounded-full', session?.role === 'admin' ? 'bg-accent' : 'bg-primary')} />
             {session?.role === 'admin' ? t('roleAdmin') : t('roleWorker')}
             <span className="opacity-50">·</span>
             <HardDrive className="size-3" />{t('localData')}
           </div>
-        </div>
-        <LangToggle />
-        <button
-          data-testid="button-logout"
-          aria-label={t('logout')}
-          title={t('logout')}
-          onClick={() => { stopBuzzer(); setSession(null); setLoc('/'); }}
-          className="size-9 rounded-full bg-card border border-card-border grid place-items-center active:scale-95"
-        >
-          <LogOut className="size-4 rtl:-scale-x-100" />
-        </button>
       </header>
       <main className="flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pb-6 relative">{children}</main>
       {notice && (
