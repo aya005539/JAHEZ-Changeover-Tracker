@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "JAHEZ | جاهز"
+description = "Bilingual smartphone-framed production readiness and changeover tracker with demo roles, audible alerts, incident logging and printable reports."
+version = "1.0.0"
+id = "artifacts/jahez"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22587
+
+[services.development]
+run = "pnpm --filter @workspace/jahez run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/jahez", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/jahez/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22587"
+BASE_PATH = "/"

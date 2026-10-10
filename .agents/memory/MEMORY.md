@@ -1,0 +1,1 @@
+- [JAHEZ product constraints](product-scope.md) — Smartphone-only UI, full Arabic/English, explicit demo roles, and illustrative historical comparisons.
