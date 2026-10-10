@@ -14,11 +14,11 @@ The login screen must be a single fixed view without vertical scrolling. Keep th
 
 **How to apply:** Size login content and gaps to available frame height, reserve space for validation feedback, and preserve these constraints when adding login content.
 
-The new production order form must also fit in a single fixed view without vertical scrolling.
+All tabs (dashboard, changeover, analytics, configuration) and forms must fit in a single fixed view without vertical scrolling; bottom navigation must remain fully visible.
 
-**Why:** The user requested the same compact, scroll-free treatment as login.
+**Why:** The user explicitly expanded the login's fixed-view requirement to a strict global application rule.
 
-**How to apply:** Adapt form spacing and controls to available phone height without removing inputs or the start action; do not restrict longer run checklists or logs.
+**How to apply:** Compact spacing first, then dynamically fit content to available height. Include dialogs, expanded lists, errors, and both language directions. Keep navigation outside scaled content.
 
 The user requests Arabic and English for the whole interface, with instantaneous RTL/LTR changes, and explicitly requests two mock roles rather than production identity management.
 

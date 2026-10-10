@@ -5,6 +5,7 @@ import { useNow, useStore } from '@/lib/store';
 import { runTimes } from '@/lib/model';
 import { startBuzzer, stopBuzzer } from '@/lib/audio';
 import { cn } from '@/lib/utils';
+import { FitView } from './FitView';
 
 export function LangToggle({ className }: { className?: string }) {
   const { lang, setLang, t } = useStore();
@@ -78,7 +79,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             <HardDrive className="size-3" />{t('localData')}
           </div>
       </header>
-      <main className={cn('flex-1 min-h-0 px-4 relative', loc === '/dashboard' && !run ? 'production-viewport overflow-hidden pb-2' : 'overflow-y-auto no-scrollbar pb-6')}>{children}</main>
+      <main className={cn('flex-1 min-h-0 px-3 relative overflow-hidden pb-2', loc === '/dashboard' && !run ? 'production-viewport' : 'compact-screen')}>
+        {loc === '/dashboard' && !run ? children : <FitView>{children}</FitView>}
+      </main>
+      <div id="phone-overlays" className="absolute inset-0 z-50 pointer-events-none" />
       {notice && (
         <div key={notice.id} className={cn('absolute z-50 left-4 right-4 bottom-[92px] rounded-2xl px-4 py-3 text-sm font-semibold rise shadow-lg', notice.tone === 'danger' ? 'bg-destructive text-destructive-foreground' : 'bg-foreground text-background')} data-testid="status-notice">
           {notice.text}

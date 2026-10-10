@@ -1,5 +1,47 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
+.fit-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: clip;
+}
+.fit-content {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 100%;
+  transform-origin: top center;
+  display: flow-root;
+}
+.compact-screen {
+  font-size: 12px;
+}
+.compact-screen :is(.p-3, .p-3\.5, .p-4, .p-5) { padding: 8px; }
+.compact-screen :is(.mt-3, .mt-4, .mt-5, .mt-6) { margin-top: 8px; }
+.compact-screen :is(.mb-3, .mb-4) { margin-bottom: 6px; }
+.compact-screen :is(.gap-3, .gap-4) { gap: 6px; }
+.compact-screen :is(.space-y-2, .space-y-2\.5, .space-y-3, .space-y-4) > :not(:last-child) {
+  margin-block-end: 5px;
+}
+.compact-screen :is(input, select, button.min-h-12, button.min-h-11) {
+  min-height: 32px;
+  font-size: 12px;
+}
+.compact-screen :is(.text-\[22px\], .text-lg) { font-size: 18px; }
+.compact-screen :is(.text-\[15px\], .text-\[14px\], .text-sm) { font-size: 12px; }
+.compact-screen .config-label-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.compact-screen .config-label-row button {
+  width: 26px;
+  height: 26px;
+}
+.compact-screen .config-label-row input { padding-inline: 6px; }
+.compact-screen .sticky { position: static; }
 .production-viewport {
   container-type: size;
 }

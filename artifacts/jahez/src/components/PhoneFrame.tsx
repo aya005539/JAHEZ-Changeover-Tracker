@@ -7,7 +7,7 @@ export function PhoneFrame({ children }: { children: ReactNode }) {
   const { dir } = useStore();
   const time = new Date(now).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
   return (
-    <div className="desk-bg min-h-[100dvh] w-full grid place-items-center p-2 sm:p-6 overflow-hidden">
+    <div className="desk-bg h-[100dvh] w-full grid place-items-center p-2 overflow-hidden">
       <div
         className="relative rounded-[56px] p-[11px] bg-[linear-gradient(145deg,hsl(210_14%_30%),hsl(210_20%_12%)_40%,hsl(210_14%_24%))] shadow-[0_40px_80px_-30px_hsl(210_40%_10%/.6),0_0_0_1px_hsl(210_10%_40%),inset_0_0_0_2px_hsl(210_10%_8%)]"
         style={{ width: 'min(415px, calc(100vw - 16px), calc((100dvh - 16px) * 0.4615))', aspectRatio: '415 / 899' }}

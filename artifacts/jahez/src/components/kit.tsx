@@ -1,4 +1,6 @@
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { FitView } from './FitView';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -66,19 +68,23 @@ export function SectionTitle({ children, right }: { children: ReactNode; right?:
 /** Bottom sheet rendered inside the phone screen (never portals out of the frame). */
 export function Sheet({ open, onClose, title, children, tone = 'default' }: { open: boolean; onClose: () => void; title: string; children: ReactNode; tone?: 'default' | 'danger' }) {
   if (!open) return null;
-  return (
-    <div className="absolute inset-0 z-50 flex flex-col justify-end">
+  const target = document.getElementById('phone-overlays');
+  if (!target) return null;
+  return createPortal(
+    <div className="absolute inset-0 z-50 flex flex-col justify-end pointer-events-auto">
       <button aria-label="close" data-testid="button-sheet-backdrop" className="absolute inset-0 bg-foreground/45 backdrop-blur-[2px] animate-in fade-in" onClick={onClose} />
-      <div className="relative rounded-t-[28px] bg-card max-h-[88%] overflow-y-auto no-scrollbar animate-in slide-in-from-bottom duration-300">
+      <div className="relative rounded-t-[28px] bg-card h-[88%] overflow-hidden compact-screen">
+        <FitView>
         {tone === 'danger' && <div className="h-2 hazard-stripe rounded-t-[28px]" />}
         <div className="sticky top-0 bg-card/95 backdrop-blur px-5 pt-3 pb-3 flex items-center justify-between z-10">
           <div className="absolute left-1/2 -translate-x-1/2 top-1.5 w-10 h-1 rounded-full bg-border" />
           <h3 className={cn('text-lg font-bold mt-2', tone === 'danger' && 'text-destructive')}>{title}</h3>
           <button onClick={onClose} data-testid="button-sheet-close" className="mt-2 size-10 rounded-full bg-muted grid place-items-center"><X className="size-4" /></button>
         </div>
-        <div className="px-5 pb-8">{children}</div>
+        <div className="px-4 pb-4">{children}</div>
+        </FitView>
       </div>
-    </div>
+    </div>, target
   );
 }
 

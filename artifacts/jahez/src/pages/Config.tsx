@@ -25,7 +25,7 @@ export default function Config() {
   };
 
   return (
-    <div className="pt-2 pb-24">
+    <div className="pt-1 pb-1">
       <h1 className="text-[22px] font-black tracking-tight rise">{t('cfgTitle')}</h1>
       <p className="text-[13px] text-muted-foreground">{t('cfgSub')}</p>
 
@@ -52,7 +52,7 @@ export default function Config() {
         <RotateCcw className="size-4" />{t('resetDefaults')}
       </button>
 
-      <div className="sticky bottom-0 -mx-4 mt-3 px-4 pt-3 pb-1 bg-gradient-to-t from-background via-background to-background/0">
+      <div className="mt-2 pt-2 pb-1">
         {dirty && <div className="text-[11px] font-bold uppercase tracking-wider text-[hsl(32_80%_36%)] mb-1.5 text-center">{t('unsaved')}</div>}
         <Btn data-testid="button-save-config" className="w-full" disabled={!dirty} onClick={save}><Save className="size-4" />{t('saveConfig')}</Btn>
       </div>
