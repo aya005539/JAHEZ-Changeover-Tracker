@@ -33,7 +33,7 @@ export default function Login() {
   return (
     <div className="login-screen flex-1 min-h-0 overflow-hidden flex flex-col">
       <div className="login-hero relative shrink-0 bg-foreground text-background overflow-hidden">
-        <div className="absolute inset-x-0 bottom-0 h-2 hazard-stripe stripe-move" />
+        <div className="absolute inset-x-0 bottom-0 h-2 hazard-stripe" />
         <svg className="absolute -bottom-10 ltr:-right-12 rtl:-left-12 opacity-[.12]" width="220" height="220" viewBox="0 0 100 100" aria-hidden>
           <g fill="none" stroke="hsl(39 96% 54%)" strokeWidth="2">
             <circle cx="50" cy="50" r="30" /><circle cx="50" cy="50" r="12" />

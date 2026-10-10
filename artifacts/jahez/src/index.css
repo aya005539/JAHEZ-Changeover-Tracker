@@ -7,6 +7,12 @@
 .login-hero {
   padding: 4cqh 5cqw 4.5cqh;
 }
+.login-hero .hazard-stripe {
+  animation: none;
+  transition: none;
+  transform: none;
+  background-position: 0 0;
+}
 .login-hero > div[dir='ltr'] {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
   gap: 2cqw;
