@@ -34,7 +34,7 @@ export function ReportsArchive() {
       let hist: HistoryState;
       try { hist = { status: 'ok', data: await getHistory(id) }; } catch { hist = { status: 'error' }; }
       const run = { ...s.run, managementAction: s.managementAction ?? s.run.managementAction };
-      downloadReport(run, s.config, lang, s.session, s.archivedAt, hist);
+      await downloadReport(run, s.config, lang, s.session, s.archivedAt, hist);
       notify(t('reportReady'));
     } catch { notify(t('downloadFailed'), 'danger'); } finally { setBusy(null); }
   };

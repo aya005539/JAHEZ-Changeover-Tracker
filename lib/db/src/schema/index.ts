@@ -19,3 +19,4 @@
 
 export * from './reports';
 export * from './followups';
+export * from './factory';

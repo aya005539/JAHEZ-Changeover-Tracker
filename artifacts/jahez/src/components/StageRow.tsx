@@ -1,14 +1,18 @@
 import { useState } from 'react';
-import { Play, Square, Pencil } from 'lucide-react';
+import { Play, Square, Pencil, StickyNote } from 'lucide-react';
+import { PhaseNotesSheet } from './PhaseNotesSheet';
 import { useStore } from '@/lib/store';
-import { label, stageLiveMinutes, stageState, type Label, type StageLog } from '@/lib/model';
+import { isEdited, label, stageLiveMinutes, stageState, type Label, type StageLog } from '@/lib/model';
 import { clock, minutesLabel, timeOnly } from '@/lib/format';
 import { StageAdjustSheet } from './StageAdjustSheet';
 import { cn } from '@/lib/utils';
 
 export function StageRow({ stage, index, log, now }: { stage: Label; index: number; log?: StageLog; now: number }) {
-  const { t, lang, updateRun } = useStore();
+  const { t, lang, updateRun, run } = useStore();
   const [adjust, setAdjust] = useState(false);
+  const [notes, setNotes] = useState(false);
+  const edited = !!run && isEdited(run, stage.id);
+  const hasNote = !!run?.phaseNotes?.[stage.id];
   const state = stageState(log);
   const mins = stageLiveMinutes(log, now);
 
@@ -34,6 +38,7 @@ export function StageRow({ stage, index, log, now }: { stage: Label; index: numb
           <span dir="ltr" className={cn('font-num font-black text-[17px] leading-none', state === 'idle' && 'text-foreground/45')} data-testid={`text-stage-duration-${stage.id}`}>
             {state === 'running' && log?.start != null ? clock(now - log.start) : mins != null ? minutesLabel(mins, lang) : '—'}
           </span>
+          {edited && <span data-testid={`badge-edited-${stage.id}`} className="text-[10.5px] font-black px-1.5 py-0.5 rounded bg-foreground text-background">{t('editedFlag')}</span>}
           <span className={cn('text-[12px] font-extrabold', state === 'running' ? 'text-[hsl(32_80%_28%)]' : state === 'invalid' ? 'text-destructive' : 'text-foreground/70')}>{status}</span>
         </div>
       </div>
@@ -47,11 +52,16 @@ export function StageRow({ stage, index, log, now }: { stage: Label; index: numb
           <Square className="size-4 fill-current" />{t('stageStop')}
         </button>
       )}
+      <button data-testid={`button-stage-notes-${stage.id}`} onClick={() => setNotes(true)} aria-label={t('phaseNotes')}
+        className={cn('shrink-0 size-11 rounded-xl border-2 grid place-items-center active:scale-95', hasNote ? 'border-foreground bg-foreground text-background' : 'border-foreground/20 bg-background')}>
+        <StickyNote className="size-4" />
+      </button>
       <button data-testid={`button-stage-adjust-${stage.id}`} onClick={() => setAdjust(true)} aria-label={t('stageAdjust')}
-        className={cn('shrink-0 h-11 rounded-xl border-2 border-foreground/20 bg-background font-black text-[13px] inline-flex items-center justify-center gap-1 active:scale-95', state === 'idle' || state === 'running' ? 'w-11' : 'px-3')}>
-        <Pencil className="size-4" />{state !== 'idle' && state !== 'running' && t('stageAdjust')}
+        className={cn('shrink-0 h-11 rounded-xl border-2 border-foreground/20 bg-background font-black text-[13px] inline-flex items-center justify-center gap-1 active:scale-95', 'w-11')}>
+        <Pencil className="size-4" />
       </button>
       <StageAdjustSheet stage={stage} log={log} open={adjust} onClose={() => setAdjust(false)} />
+      <PhaseNotesSheet stage={stage} open={notes} onClose={() => setNotes(false)} />
     </div>
   );
 }

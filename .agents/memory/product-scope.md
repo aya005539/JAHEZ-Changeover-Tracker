@@ -38,7 +38,7 @@ The brief names JB-17 and JB-16 but supplies no numeric historical results.
 
 **How to apply:** Label sample historical comparisons as illustrative until actual measurements are supplied.
 
-Reports should not restore the removed brand/tagline header or bottom disclaimer paragraphs. Keep illustrative identification beside historical comparisons instead.
+Reports should not restore marketing taglines or bottom disclaimer paragraphs. The user now wants a compact JAHEZ/factory identity header; keep illustrative identification beside historical comparisons.
 
 **Why:** The user explicitly requested a cleaner report while the supplied historical values remain unverified examples.
 
@@ -49,3 +49,15 @@ Starting a new run must save an immutable database-backed report snapshot before
 **Why:** The user requested a permanent archive and specifically required historical text and numeric details to survive reset and later configuration edits.
 
 **How to apply:** Block reset on save failure, make retries idempotent, freeze time-dependent totals at archive time, and paginate the archive rather than scroll. The shared archive currently retains intentional demo access, not production authentication.
+
+The core application name is permanently JAHEZ / جاهز, never editable. Factory name and logo are separate manager-configurable branding alongside it. Preserve a neutral charcoal/white interface.
+
+**Why:** The user explicitly requires one fixed product identity compatible with different factories.
+
+**How to apply:** Do not expose an app-title setting. Archived reports retain the branding and targets from their own snapshot, not today's settings.
+
+Manual timing corrections require a reason and retain an Edited flag plus audit history. Phase notes remain separate from timing edits.
+
+**Why:** The user requires operator accountability and phase-specific text in reports and archives.
+
+**How to apply:** Keep reasons mandatory for correction, restart, and clear; normal clock Start/Stop is not a manual correction. Preserve note text and edit history on later timer actions.

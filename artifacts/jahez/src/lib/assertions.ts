@@ -1,5 +1,5 @@
 import { classify } from './diagnostics';
-import { defaultConfig, migrateConfig, migrateRun, type Config, type Run } from './model';
+import { applyManualEdit, baselineRows, setPhaseNote, defaultConfig, migrateConfig, migrateRun, type Config, type Run } from './model';
 
 /** Lightweight unit assertions for thresholds and migration (run in dev only). */
 export function runAssertions() {
@@ -23,4 +23,14 @@ export function runAssertions() {
   ok(m1.delays.length === 1 && m1.delays[0].minutes === 7, 's4 time becomes a 7-min delay');
   ok(migrateRun(m1, legacy).delays.length === 1, 'run migration idempotent');
   ok(!!m1.stageLogs.s4, 'original log preserved');
+  // manual edit governance
+  let threw = false;
+  try { applyManualEdit(run, 's1', { start: 0, end: 60000 }, '   ', 'a'); } catch { threw = true; }
+  ok(threw, 'blank reason rejected');
+  const e1 = applyManualEdit(run, 's1', { start: 0, end: 60000 }, 'sensor lag', 'a@x');
+  const e2 = applyManualEdit(e1, 's1', undefined, 'wrong phase', 'a@x');
+  ok(e2.editHistory?.s1.length === 2 && e2.editHistory.s1[1].after === null && !e2.stageLogs.s1, 'edit history appends through clear');
+  ok(setPhaseNote(e2, 's1', 'note').editHistory?.s1.length === 2, 'notes keep history');
+  const b = baselineRows(e1, { ...defaultConfig(), baselines: { s1: 2, s2: null } });
+  ok(b[0].delta === -1 && b[1].target === null && b[1].delta === null, 'baseline delta; unset stays null');
 }

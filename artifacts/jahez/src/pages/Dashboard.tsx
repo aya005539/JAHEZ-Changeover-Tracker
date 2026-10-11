@@ -110,9 +110,9 @@ export default function Dashboard() {
         <Btn tone="ink" data-testid="button-download-report" onClick={async () => {
           try {
             const [followup, history] = await Promise.all([getFollowup(run.id), getHistory(run.id)]);
-            downloadReport({ ...run, managementAction: followup.action }, config, lang, session, undefined, { status: 'ok', data: history });
+            await downloadReport({ ...run, managementAction: followup.action }, config, lang, session, undefined, { status: 'ok', data: history });
             notify(t('reportReady'));
-          } catch { notify(t('mgmtLoadErr'), 'danger'); }
+          } catch { notify(t('downloadFailed'), 'danger'); }
         }}>
           <FileDown className="size-4" />{t('downloadReport')}
         </Btn>

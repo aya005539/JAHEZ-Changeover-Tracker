@@ -13,6 +13,7 @@ import { Btn } from '@/components/kit';
 import { ReportsArchive } from '@/components/ReportsArchive';
 import { PhaseDetailsSheet } from '@/components/PhaseDetailsSheet';
 import { ManagementActionSheet } from '@/components/ManagementActionSheet';
+import { AiInsights } from '@/components/AiInsights';
 import { cn } from '@/lib/utils';
 
 const PER_PAGE = 3;
@@ -22,11 +23,12 @@ export default function Analytics() {
   const admin = session?.role === 'admin';
   const now = useNow(5000);
   const [slot, setSlot] = useState<HTMLElement | null>(null);
-  const [view, setView] = useState<'overview' | 'archive'>('overview');
+  const [view, setView] = useState<'overview' | 'ai' | 'archive'>('overview');
   const [hist, setHist] = useState<HistoryState>({ status: 'none' });
   const [page, setPage] = useState(0);
   const [phasesOpen, setPhasesOpen] = useState(false);
   const [mgmtOpen, setMgmtOpen] = useState(false);
+  const [dl, setDl] = useState(false);
   useEffect(() => { setSlot(document.getElementById('pinned-action')); }, []);
   const runId = run?.id;
 
@@ -54,7 +56,7 @@ export default function Analytics() {
   const p = Math.min(page, pages - 1);
 
   const download = (
-    <Btn tone="ink" data-testid="button-analytics-report" disabled={!run} className="w-full min-h-[52px] text-[16px] font-black" onClick={() => { if (run) { downloadReport(run, config, lang, session, undefined, hist); notify(t('reportReady')); } }}>
+    <Btn tone="ink" data-testid="button-analytics-report" className="w-full min-h-[52px] text-[16px] font-black" disabled={!run || dl} onClick={async () => { if (!run) return; setDl(true); try { await downloadReport(run, config, lang, session, undefined, hist); notify(t('reportReady')); } catch { notify(t('downloadFailed'), 'danger'); } finally { setDl(false); } }}>
       <FileDown className="size-5" />{t('downloadReport')}
     </Btn>
   );
@@ -65,16 +67,16 @@ export default function Analytics() {
         <h1 className="text-[22px] font-black tracking-tight leading-none">{t('anTitle')}</h1>
         {admin && (
           <div className="flex rounded-full bg-muted p-1 border-2 border-foreground/10" role="tablist">
-            {(['overview', 'archive'] as const).map((v) => (
+            {(['overview', 'ai', 'archive'] as const).map((v) => (
               <button key={v} role="tab" aria-selected={view === v} data-testid={`tab-analytics-${v}`} onClick={() => setView(v)}
-                className={cn('h-9 px-3 rounded-full text-[13.5px] font-black', view === v ? 'bg-foreground text-background' : 'text-foreground')}>
-                {t(v === 'overview' ? 'viewOverview' : 'viewArchive')}
+                className={cn('h-9 px-2.5 rounded-full text-[13px] font-black', view === v ? 'bg-foreground text-background' : 'text-foreground')}>
+                {t(v === 'overview' ? 'viewOverview' : v === 'ai' ? 'viewAi' : 'viewArchive')}
               </button>
             ))}
           </div>
         )}
       </div>
-      {admin && view === 'archive' ? <ReportsArchive /> : (<>
+      {admin && view === 'archive' ? <ReportsArchive /> : admin && view === 'ai' ? <AiInsights /> : (<>
         <div className="rounded-[22px] bg-foreground text-background px-4 pt-3.5 pb-3 relative overflow-hidden">
           <div className="absolute inset-x-0 top-0 h-1.5 hazard-stripe" />
           <div className="flex items-end justify-between gap-2 mt-0.5">

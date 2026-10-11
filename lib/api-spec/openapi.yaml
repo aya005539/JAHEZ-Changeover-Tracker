@@ -11,6 +11,112 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /factory-settings:
+    get:
+      operationId: getFactorySettings
+      responses:
+        "200":
+          description: Factory identity and phase targets
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FactorySettings" }
+    put:
+      operationId: updateFactorySettings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FactorySettings" }
+      responses:
+        "200":
+          description: Saved settings
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FactorySettings" }
+  /storage/uploads/request-url:
+    post:
+      operationId: requestLogoUpload
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LogoUploadInput" }
+      responses:
+        "200":
+          description: Upload directly to this URL, then save objectPath in factory settings
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LogoUpload" }
+  /storage/objects/uploads/{id}:
+    get:
+      operationId: getFactoryLogo
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Validated factory logo
+          content:
+            image/png:
+              schema: { type: string, format: binary }
+            image/jpeg:
+              schema: { type: string, format: binary }
+            image/webp:
+              schema: { type: string, format: binary }
+  /broadcasts:
+    get:
+      operationId: listBroadcasts
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 20, default: 3 } }
+      responses:
+        "200":
+          description: Announcements with per-user read status
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BroadcastPage" }
+    post:
+      operationId: sendBroadcast
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BroadcastInput" }
+      responses:
+        "201":
+          description: Broadcast sent
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BroadcastMessage" }
+  /broadcasts/{id}/read:
+    put:
+      operationId: markBroadcastRead
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EmptyInput" }
+      responses:
+        "200":
+          description: Read state saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ActionResult" }
+  /ai-insights:
+    post:
+      operationId: generateOperationalInsights
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/InsightInput" }
+      responses:
+        "200":
+          description: Cached or newly generated AI recommendations
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/InsightResult" }
   /healthz:
     get:
       operationId: healthCheck
@@ -26,6 +132,79 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    FactorySettings:
+      type: object
+      required: [factoryName, logoPath, baselines]
+      properties:
+        factoryName: { type: string, maxLength: 120 }
+        logoPath: { type: [string, "null"] }
+        baselines:
+          type: object
+          required: [s1, s2, s3, s5]
+          properties:
+            s1: { type: [number, "null"], minimum: 0, maximum: 100000 }
+            s2: { type: [number, "null"], minimum: 0, maximum: 100000 }
+            s3: { type: [number, "null"], minimum: 0, maximum: 100000 }
+            s5: { type: [number, "null"], minimum: 0, maximum: 100000 }
+    LogoUploadInput:
+      type: object
+      required: [name, size, contentType]
+      properties:
+        name: { type: string, maxLength: 255 }
+        size: { type: integer, minimum: 1, maximum: 2097152 }
+        contentType: { type: string, enum: [image/png, image/jpeg, image/webp] }
+    LogoUpload:
+      type: object
+      required: [uploadURL, objectPath]
+      properties:
+        uploadURL: { type: string }
+        objectPath: { type: string }
+    EmptyInput:
+      type: object
+    ActionResult:
+      type: object
+      required: [ok]
+      properties:
+        ok: { type: boolean }
+    BroadcastInput:
+      type: object
+      required: [text]
+      properties:
+        text: { type: string, minLength: 1, maxLength: 1000 }
+    BroadcastMessage:
+      type: object
+      required: [id, text, createdAt, read]
+      properties:
+        id: { type: string }
+        text: { type: string }
+        createdAt: { type: number }
+        read: { type: boolean }
+    BroadcastPage:
+      type: object
+      required: [items, unread, total, page, pageSize]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/BroadcastMessage" }
+        unread: { type: integer }
+        total: { type: integer }
+        page: { type: integer }
+        pageSize: { type: integer }
+    InsightInput:
+      type: object
+      required: [run, config, lang]
+      properties:
+        run: { type: object, additionalProperties: true }
+        config: { type: object, additionalProperties: true }
+        lang: { type: string, enum: [ar, en] }
+    InsightResult:
+      type: object
+      required: [recommendations, generatedAt]
+      properties:
+        recommendations:
+          type: array
+          items: { type: string }
+        generatedAt: { type: number }
     HealthStatus:
       type: object
       properties:

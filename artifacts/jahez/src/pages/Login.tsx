@@ -5,13 +5,14 @@ import { useStore } from '@/lib/store';
 import { USERS } from '@/lib/model';
 import { unlockAudio } from '@/lib/audio';
 import { apiLogin, HttpError } from '@/lib/archive';
+import { getFactorySettings } from '@/lib/api';
 import { Btn, Field, TextInput } from '@/components/kit';
 import { BrandMark } from '@/components/Brand';
 import { LangToggle } from '@/components/AppShell';
 import { cn } from '@/lib/utils';
 
 export default function Login() {
-  const { t, setSession } = useStore();
+  const { t, setSession, applyShared } = useStore();
   const [, setLoc] = useLocation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -29,6 +30,7 @@ export default function Login() {
     try {
       const u = await apiLogin(email.trim().toLowerCase(), password);
       setSession({ email: u.email, role: u.role });
+      getFactorySettings().then(applyShared).catch(() => undefined);
       setLoc('/dashboard');
     } catch (err) {
       setErrs(err instanceof HttpError && (err.status === 401 || err.status === 400 || err.status === 403) ? { creds: true } : { net: true });
@@ -52,7 +54,7 @@ export default function Login() {
           </g>
         </svg>
         <div dir="ltr" className="relative grid grid-cols-[80px_minmax(0,1fr)_80px] items-center gap-2 rise">
-          <LangToggle className="justify-self-start whitespace-nowrap px-2 bg-background/10 border-background/15 text-background" />
+          <LangToggle className="justify-self-start bg-background/10 border-background/15 text-background" />
             <div className="min-w-0 text-center leading-tight">
               <div className="font-black text-xl tracking-tight">JAHEZ</div>
               <div lang="ar" className="text-[15px] font-black font-['IBM_Plex_Sans_Arabic']">جاهز</div>

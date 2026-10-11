@@ -5,7 +5,9 @@ export type IndustryKey = 'plastics' | 'food' | 'packaging' | 'custom';
 export type IncidentType = 'breakage' | 'injury' | 'power';
 
 export interface Label { id: string; en: string; ar: string }
-export interface Config { industry: IndustryKey; customIndustry: string; stages: Label[]; checklist: Label[] }
+export interface Branding { factoryName: string; logoPath: string | null }
+export type Baselines = Partial<Record<'s1' | 's2' | 's3' | 's5', number | null>>;
+export interface Config { industry: IndustryKey; customIndustry: string; stages: Label[]; checklist: Label[]; branding?: Branding; baselines?: Baselines }
 export interface StageLog { start: number | null; end: number | null }
 export interface Delay { id: string; reason: string; minutes: number }
 export interface Incident { id: string; type: IncidentType; at: number; durationMin: number | null; resolvedAt: number | null }
@@ -24,6 +26,40 @@ export interface Run {
   incidents: Incident[];
   /** Server-side management follow-up (cached locally for reports). */
   managementAction?: string;
+  /** Append-only manual edit audit per phase. Preserved through start/stop/clear. */
+  editHistory?: Record<string, EditEntry[]>;
+  /** Free-text operator notes per phase; editable independently of timings. */
+  phaseNotes?: Record<string, string>;
+}
+export interface LogSpan { start: number | null; end: number | null }
+export interface EditEntry { at: number; before: LogSpan | null; after: LogSpan | null; reason: string; by: string }
+
+const span = (l?: StageLog | null): LogSpan | null => (l ? { start: l.start, end: l.end } : null);
+/** Applies a manual timing change with a mandatory non-blank reason, appending to editHistory. */
+export function applyManualEdit(run: Run, phaseId: string, next: StageLog | undefined, reason: string, by: string, at = Date.now()): Run {
+  const r = reason.trim();
+  if (!r) throw new Error('reason required');
+  const before = span(run.stageLogs[phaseId]);
+  const logs = { ...run.stageLogs };
+  if (next) logs[phaseId] = next; else delete logs[phaseId];
+  const hist = { ...(run.editHistory ?? {}) };
+  hist[phaseId] = [...(hist[phaseId] ?? []), { at, before, after: span(next), reason: r, by }];
+  return { ...run, stageLogs: logs, editHistory: hist };
+}
+export const isEdited = (run: Run, phaseId: string) => (run.editHistory?.[phaseId]?.length ?? 0) > 0;
+export function setPhaseNote(run: Run, phaseId: string, note: string): Run {
+  const notes = { ...(run.phaseNotes ?? {}) };
+  if (note.trim()) notes[phaseId] = note.trim(); else delete notes[phaseId];
+  return { ...run, phaseNotes: notes };
+}
+/** Actual vs manager target per phase; unset targets stay null (never zero). */
+export function baselineRows(run: Run, config: Config) {
+  return config.stages.map((s) => {
+    const actual = stageMinutes(run.stageLogs[s.id]);
+    const raw = config.baselines?.[s.id as keyof Baselines];
+    const target = typeof raw === 'number' && Number.isFinite(raw) ? raw : null;
+    return { id: s.id, stage: s, actual, target, delta: actual != null && target != null ? actual - target : null };
+  });
 }
 export interface Session { email: string; role: Role }
 

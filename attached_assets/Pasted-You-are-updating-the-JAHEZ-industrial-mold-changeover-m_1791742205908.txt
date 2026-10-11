@@ -1,0 +1,26 @@
+You are updating the "JAHEZ" industrial mold changeover management system. Please apply the following complete set of updates:
+
+1. Fixed Application Name & Custom Factory Branding:
+   - Permanently retain the core application name as "JAHEZ" (جاهز). Do not replace or allow changing the main app title.
+   - Maintain the clean, modern, neutral color theme (charcoal, white, and subtle dark accents) to ensure maximum readability and compatibility with any factory identity.
+   - In Settings, provide an option for the manager to enter the Factory Name and upload a custom Factory Logo, which will appear alongside the "JAHEZ" title in the top header and on exported reports.
+
+2. Redesign Language Switcher:
+   - Replace the large rectangular "English" button in the header with a compact, clean toggle icon ("ع" / "EN").
+
+3. Quick Broadcast Notifications (Manager View):
+   - Add a Quick Broadcast icon (e.g. 📢) in the Manager View Header to open a popup modal where the manager can type a text announcement and send it directly to all changeover operators.
+
+4. Operator Notification Bell:
+   - On the Operator View top header, add a Notification Bell icon (🔔) with an unread badge counter to show all broadcasted messages sent by the manager along with timestamps.
+
+5. AI-Powered Operational Insights (Manager Analytics):
+   - In the Manager Dashboard / Analytics view, add an "AI Recommendations & Insights" section (توصيات الذكاء الاصطناعي).
+   - This feature automatically analyzes phase durations against standard target baselines and evaluates operator notes to output direct continuous improvement recommendations.
+
+6. Standard Baseline Configuration in Settings:
+   - Allow managers to set target baselines for each of the 4 SMED phases individually in Settings, dynamically comparing actual run times against these baselines in reports.
+
+7. Manual Edit Governance & Phase Notes:
+   - Enforce mandatory edit reasons when operators modify phase times via the "Edit Pencil" icon, adding an "Edited / معدّل يدوياً" flag on reports.
+   - Capture phase-specific operator notes and feature them directly under each phase in summary reports and archives.

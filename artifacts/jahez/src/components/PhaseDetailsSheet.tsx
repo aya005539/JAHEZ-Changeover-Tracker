@@ -1,5 +1,5 @@
 import { useStore } from '@/lib/store';
-import { label, type Config, type Run } from '@/lib/model';
+import { baselineRows, label, type Config, type Run } from '@/lib/model';
 import { phaseRows, type VarClass } from '@/lib/diagnostics';
 import { minutesLabel } from '@/lib/format';
 import type { DictKey } from '@/lib/i18n';
@@ -14,6 +14,7 @@ const tone: Record<VarClass, string> = {
 export function PhaseDetailsSheet({ run, config, now, open, onClose }: { run: Run; config: Config; now: number; open: boolean; onClose: () => void }) {
   const { t, lang } = useStore();
   const rows = phaseRows(run, config, now);
+  const base = baselineRows(run, config);
   const m = (x: number | null) => (x == null ? '—' : minutesLabel(Math.round(x * 10) / 10, lang));
   const d = (a: number | null, b: number | null) => (a == null || b == null ? '' : `${a - b > 0 ? '+' : a - b < 0 ? '−' : '±'}${m(Math.abs(a - b))}`);
   return (
@@ -32,6 +33,10 @@ export function PhaseDetailsSheet({ run, config, now, open, onClose }: { run: Ru
                   <span className={cn('rounded-full px-2 py-0.5 text-[11.5px] font-black whitespace-nowrap', tone[c])}>{c === 'missing' ? t('cls_missing') : `${t(`cls_${c}` as DictKey)} ${d(r.actual, b)}`}</span>
                 </div>
               ))}
+            </div>
+            <div className="mt-1.5 flex items-center justify-between rounded-xl border-2 border-foreground/15 px-2 py-1.5 text-[12.5px] font-black" data-testid={`row-target-${r.id}`}>
+              <span>{t('colTarget')}: <span className="font-num">{base[r.idx].target == null ? t('targetUnset') : m(base[r.idx].target)}</span></span>
+              <span className={cn('font-num', (base[r.idx].delta ?? 0) > 0 && 'text-destructive')}>{base[r.idx].delta == null ? '—' : d(r.actual, base[r.idx].target)}</span>
             </div>
           </div>
         ))}

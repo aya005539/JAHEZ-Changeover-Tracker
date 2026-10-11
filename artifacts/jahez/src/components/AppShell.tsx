@@ -1,6 +1,8 @@
 import { useEffect, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
-import { Gauge, Wrench, BarChart3, SlidersHorizontal, LogOut, Languages, HardDrive } from 'lucide-react';
+import { Gauge, Wrench, BarChart3, SlidersHorizontal, LogOut, HardDrive } from 'lucide-react';
+import { getFactorySettings, logoUrl } from '@/lib/api';
+import { ManagerBroadcast, WorkerBell } from './Broadcasts';
 import { useNow, useStore } from '@/lib/store';
 import { runTimes } from '@/lib/model';
 import { startBuzzer, stopBuzzer } from '@/lib/audio';
@@ -9,17 +11,48 @@ import { FitView } from './FitView';
 import { ReadinessModal } from './ReadinessChecklist';
 import { apiLogout } from '@/lib/archive';
 
+/** Compact ع / EN toggle — shows the language you will switch to. */
 export function LangToggle({ className }: { className?: string }) {
   const { lang, setLang, t } = useStore();
   return (
     <button
       data-testid="button-lang-toggle"
+      aria-label={t('langToggle')}
+      title={t('langToggle')}
       onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}
-      className={cn('h-9 px-3 rounded-full bg-card border border-card-border text-[13px] font-semibold inline-flex items-center gap-1.5 active:scale-95 transition-transform', className)}
+      className={cn('size-9 rounded-full bg-card border border-card-border grid place-items-center text-[14px] font-black active:scale-95 transition-transform', className)}
     >
-      <Languages className="size-3.5 text-primary" />
-      <span className={lang === 'ar' ? 'font-sans' : "font-['IBM_Plex_Sans_Arabic']"}>{t('langToggle')}</span>
+      <span className={lang === 'ar' ? 'font-sans text-[12px] tracking-wide' : "font-['IBM_Plex_Sans_Arabic'] text-[17px] leading-none"}>{lang === 'ar' ? 'EN' : 'ع'}</span>
     </button>
+  );
+}
+
+/** Syncs shared factory settings on login, window focus and every 60s. */
+function FactorySync() {
+  const { applyShared } = useStore();
+  useEffect(() => {
+    let alive = true;
+    const pull = () => { getFactorySettings().then((s) => { if (alive) applyShared(s); }).catch(() => undefined); };
+    pull();
+    const id = window.setInterval(pull, 60000);
+    window.addEventListener('focus', pull);
+    return () => { alive = false; window.clearInterval(id); window.removeEventListener('focus', pull); };
+  }, [applyShared]);
+  return null;
+}
+
+/** Fixed JAHEZ wordmark with optional factory logo + name beside it. */
+export function HeaderBrand() {
+  const { config } = useStore();
+  const b = config.branding;
+  return (
+    <div className="min-w-0 flex items-center justify-center gap-2">
+      {b?.logoPath && <img src={logoUrl(b.logoPath)} alt="" data-testid="img-factory-logo" className="h-9 w-9 rounded-lg object-contain bg-card border border-card-border shrink-0" onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
+      <div className="min-w-0 text-center font-black leading-tight">
+        <div className="tracking-tight text-[18px]">JAHEZ <span lang="ar" className="text-[15px]">جاهز</span></div>
+        {b?.factoryName && <div data-testid="text-factory-name" className="text-[11.5px] font-bold truncate max-w-[150px] mx-auto">{b.factoryName}</div>}
+      </div>
+    </div>
   );
 }
 
@@ -57,13 +90,14 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <>
       <AlertController />
+      <FactorySync />
       <header className="shrink-0 px-4 pb-2 pt-1">
-        <div dir="ltr" className="grid grid-cols-[80px_minmax(0,1fr)_80px] items-center gap-2">
-          <LangToggle className="justify-self-start whitespace-nowrap px-2" />
-          <div className="min-w-0 text-center font-black leading-tight">
-            <div className="tracking-tight text-[19px]">JAHEZ</div>
-            <div lang="ar" className="text-[15px] font-black">جاهز</div>
+        <div dir="ltr" className="grid grid-cols-[84px_minmax(0,1fr)_84px] items-center gap-1.5">
+          <div className="flex gap-1.5 justify-self-start">
+            <LangToggle />
+            {session?.role === 'admin' ? <ManagerBroadcast /> : <WorkerBell />}
           </div>
+          <HeaderBrand />
           <button
             data-testid="button-logout"
             aria-label={t('logout')}

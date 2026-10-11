@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { translate, type DictKey, type Lang } from './i18n';
+import type { FactorySettings } from './api';
 import { defaultConfig, migrateConfig, migrateRun, type Config, type Run, type Session } from './model';
 
 const K = { lang: 'jahez.lang', config: 'jahez.config', run: 'jahez.run' };
@@ -36,6 +37,8 @@ interface StoreValue {
   setRun: (r: Run | null) => void;
   updateRun: (fn: (r: Run) => Run) => void;
   notice: Notice | null;
+  /** Merges server-shared factory settings into config, preserving all local fields. */
+  applyShared: (s: FactorySettings) => void;
   notify: (text: string, tone?: 'ok' | 'danger') => void;
 }
 
@@ -84,6 +87,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       return next;
     });
   }, []);
+  const applyShared = useCallback((fs: FactorySettings) => {
+    setConfigS((c) => {
+      const next: Config = { ...c, branding: { factoryName: fs.factoryName ?? '', logoPath: fs.logoPath ?? null }, baselines: { ...(fs.baselines ?? {}) } };
+      if (JSON.stringify(next) === JSON.stringify(c)) return c;
+      save(K.config, next);
+      return next;
+    });
+  }, []);
   const t = useCallback((k: DictKey, vars?: Record<string, string | number>) => translate(lang, k, vars), [lang]);
   const notify = useCallback((text: string, tone: 'ok' | 'danger' = 'ok') => {
     const id = Date.now();
@@ -92,7 +103,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <Ctx.Provider value={{ lang, dir: lang === 'ar' ? 'rtl' : 'ltr', setLang, t, session, setSession, config, setConfig, run, setRun, updateRun, notice, notify }}>
+    <Ctx.Provider value={{ lang, dir: lang === 'ar' ? 'rtl' : 'ltr', setLang, t, session, setSession, config, setConfig, run, setRun, updateRun, notice, notify, applyShared }}>
       {children}
     </Ctx.Provider>
   );

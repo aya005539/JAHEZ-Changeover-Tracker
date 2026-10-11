@@ -3,6 +3,7 @@ import { Save, RotateCcw, ShieldAlert, Pencil, ListChecks, ListOrdered } from 'l
 import { useStore } from '@/lib/store';
 import { defaultConfig, label, type Config as Cfg, type IndustryKey, type Label } from '@/lib/model';
 import { LabelListEditor } from '@/components/LabelListEditor';
+import { FactoryPanel } from '@/components/FactoryPanel';
 import { Btn, Empty, Sheet, TextInput, inputCls } from '@/components/kit';
 import { cn } from '@/lib/utils';
 
@@ -13,6 +14,7 @@ export default function Config() {
   const [draft, setDraft] = useState<Cfg>(config);
   const [showErr, setShowErr] = useState(false);
   const [editing, setEditing] = useState<'stages' | 'checklist' | null>(null);
+  const [tab, setTab] = useState<'general' | 'factory' | 'targets'>('general');
 
   if (session?.role !== 'admin') return <Empty icon={<ShieldAlert className="size-7" />} title={t('adminOnly')} body={t('adminOnlyBody')} />;
 
@@ -34,6 +36,13 @@ export default function Config() {
   return (
     <div className="pt-1 pb-1 space-y-3">
       <h1 className="text-[22px] font-black tracking-tight leading-none">{t('cfgTitle')}</h1>
+      <div className="flex rounded-full bg-muted p-1 border-2 border-foreground/10" role="tablist">
+        {(['general', 'factory', 'targets'] as const).map((k) => (
+          <button key={k} role="tab" aria-selected={tab === k} data-testid={`tab-settings-${k}`} onClick={() => setTab(k)}
+            className={cn('flex-1 h-9 rounded-full text-[13.5px] font-black', tab === k ? 'bg-foreground text-background' : '')}>{t(k === 'general' ? 'tabGeneral' : k === 'factory' ? 'tabFactory' : 'tabTargets')}</button>
+        ))}
+      </div>
+      {tab !== 'general' ? <FactoryPanel key={tab} mode={tab} /> : (<>
 
       <div className="space-y-2">
         <label className="block">
@@ -83,12 +92,13 @@ export default function Config() {
       </button>
 
       <div className="grid grid-cols-[auto_1fr] gap-2 pt-1">
-        <Btn tone="ghost" data-testid="button-reset-defaults" className="font-black border-2" onClick={() => { setDraft(defaultConfig()); setShowErr(false); }} aria-label={t('resetDefaults')}>
+        <Btn tone="ghost" data-testid="button-reset-defaults" className="font-black border-2" onClick={() => { setDraft({ ...defaultConfig(), branding: config.branding, baselines: config.baselines }); setShowErr(false); }} aria-label={t('resetDefaults')}>
           <RotateCcw className="size-5" />
         </Btn>
         <Btn data-testid="button-save-config" className="w-full text-[16px] font-black" disabled={!dirty} onClick={save}><Save className="size-5" />{dirty ? `${t('saveConfig')} •` : t('saveConfig')}</Btn>
       </div>
       {dirty && <div className="text-[14px] font-black text-[hsl(32_80%_30%)] text-center -mt-1">{t('unsaved')}</div>}
+      </>)}
 
       <Sheet open={editing === 'stages'} onClose={() => setEditing(null)} title={t('stagesCfg')}>
         <p className="text-[14px] font-black mb-2" data-testid="text-phases-fixed">{t('phasesFixed')}</p>

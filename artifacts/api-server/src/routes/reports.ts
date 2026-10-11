@@ -10,11 +10,19 @@ const nullableNumber = (v: unknown) => v === null || number(v);
 const text = (v: unknown): v is string => typeof v === 'string' && v.length <= 20000;
 const labels = (v: unknown) => Array.isArray(v) && v.length <= 500 && v.every(x =>
   object(x) && text(x.id) && text(x.en) && text(x.ar));
+function validPhaseMetadata(r: Record<string, any>) {
+  const log = (v: unknown) => v === null || (object(v) && nullableNumber(v.start) && nullableNumber(v.end));
+  if (r.phaseNotes !== undefined && (!object(r.phaseNotes) || !Object.values(r.phaseNotes).every(text))) return false;
+  if (r.editHistory !== undefined && (!object(r.editHistory) || !Object.values(r.editHistory).every(list =>
+    Array.isArray(list) && list.length <= 1000 && list.every(e => object(e) && number(e.at) && log(e.before) && log(e.after)
+      && text(e.reason) && !!e.reason.trim() && text(e.by))))) return false;
+  return true;
+}
 function valid(v: unknown): v is Record<string, any> {
   if (!object(v) || !text(v.id) || !/^[a-zA-Z0-9_-]{1,100}$/.test(v.id)
     || !number(v.archivedAt) || !number(v.totalMinutes) || !object(v.run) || !object(v.config)) return false;
   const r = v.run, c = v.config;
-  return r.id === v.id && number(r.startAt) && number(r.durationMin) && number(r.target) && number(r.leadMin)
+  return validPhaseMetadata(r) && r.id === v.id && number(r.startAt) && number(r.durationMin) && number(r.target) && number(r.leadMin)
     && nullableNumber(r.endedAt) && nullableNumber(r.readyAt)
     && [null, 'timer', 'override'].includes(r.endedBy)
     && Array.isArray(r.checked) && r.checked.every(text)
