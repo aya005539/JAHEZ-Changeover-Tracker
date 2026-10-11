@@ -107,7 +107,6 @@ ${run.incidents.some(isOngoing) ? `<p class="crit">${e(t('criticalTitle'))}</p>`
 <p class="muted">${e(t('totalBreakdown', { s: minutesLabel(tot.stages, lang), d: minutesLabel(tot.delays, lang), i: minutesLabel(tot.incidents, lang) }))}</p>
 <h2>${e(t('phaseDetails'))}</h2>
 <table><thead><tr><th>${e(t('stage'))}</th><th>${e(t('colActual'))}</th><th>${e(t('colTarget'))}</th><th>${e(t('diagnostic'))}</th></tr></thead><tbody>${phaseTable}</tbody></table>
-<p class="muted">${e(t('thresholdsNote'))}</p>
 <h2>${e(t('chartTitle'))}</h2>
 <div class="chart"><div class="legend"><span style="--c:#7d8a96">${e(t('colTarget'))}</span><span style="--c:#2b313a">${e(t('currentRun'))}</span></div>${chartRows}</div>
 <h2>${e(t('diagnostic'))}</h2><ul class="diag">${bullets}</ul>
