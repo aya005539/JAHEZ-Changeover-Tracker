@@ -4,6 +4,7 @@ import { ArrowRight, Eye, EyeOff, ShieldCheck, HardHat } from 'lucide-react';
 import { useStore } from '@/lib/store';
 import { USERS } from '@/lib/model';
 import { unlockAudio } from '@/lib/audio';
+import { apiLogin, HttpError } from '@/lib/archive';
 import { Btn, Field, TextInput } from '@/components/kit';
 import { BrandMark } from '@/components/Brand';
 import { LangToggle } from '@/components/AppShell';
@@ -15,17 +16,25 @@ export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);
-  const [errs, setErrs] = useState<{ email?: boolean; password?: boolean; creds?: boolean }>({});
+  const [errs, setErrs] = useState<{ email?: boolean; password?: boolean; creds?: boolean; net?: boolean }>({});
+  const [busy, setBusy] = useState(false);
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     unlockAudio();
+    if (busy) return;
     const next = { email: !/^\S+@\S+\.\S+$/.test(email.trim()), password: !password };
     if (next.email || next.password) return setErrs(next);
-    const u = USERS.find((x) => x.email === email.trim().toLowerCase() && x.password === password);
-    if (!u) return setErrs({ creds: true });
-    setSession({ email: u.email, role: u.role });
-    setLoc('/dashboard');
+    setBusy(true);
+    try {
+      const u = await apiLogin(email.trim().toLowerCase(), password);
+      setSession({ email: u.email, role: u.role });
+      setLoc('/dashboard');
+    } catch (err) {
+      setErrs(err instanceof HttpError && (err.status === 401 || err.status === 400 || err.status === 403) ? { creds: true } : { net: true });
+    } finally {
+      setBusy(false);
+    }
   };
 
   const fill = (i: number) => { setEmail(USERS[i].email); setPassword(USERS[i].password); setErrs({}); };
@@ -68,9 +77,9 @@ export default function Login() {
           </div>
         </Field>
         <div role="alert" data-testid="text-login-error" className="login-error text-destructive font-semibold">
-          {errs.email ? t('errEmail') : errs.password ? t('errPassword') : errs.creds ? t('errCreds') : ''}
+          {errs.email ? t('errEmail') : errs.password ? t('errPassword') : errs.creds ? t('errCreds') : errs.net ? t('loginNet') : ''}
         </div>
-        <Btn type="submit" data-testid="button-sign-in" className="w-full">
+        <Btn type="submit" data-testid="button-sign-in" className="w-full" disabled={busy}>
           {t('signIn')} <ArrowRight className="size-4 rtl:-scale-x-100" />
         </Btn>
 

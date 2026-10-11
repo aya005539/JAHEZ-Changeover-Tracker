@@ -5,7 +5,7 @@ import { useNow, useStore } from '@/lib/store';
 import { runTimes } from '@/lib/model';
 import { stopBuzzer } from '@/lib/audio';
 import { downloadReport } from '@/lib/report';
-import { archiveRun } from '@/lib/archive';
+import { archiveRun, getFollowup, getHistory } from '@/lib/archive';
 import { dateTime, timeOnly } from '@/lib/format';
 import { ProductionForm } from '@/components/ProductionForm';
 import { Countdown } from '@/components/Countdown';
@@ -107,7 +107,13 @@ export default function Dashboard() {
       ) : null}
 
       <div className="grid grid-cols-2 gap-2">
-        <Btn tone="ink" data-testid="button-download-report" onClick={() => { downloadReport(run, config, lang, session); notify(t('reportReady')); }}>
+        <Btn tone="ink" data-testid="button-download-report" onClick={async () => {
+          try {
+            const [followup, history] = await Promise.all([getFollowup(run.id), getHistory(run.id)]);
+            downloadReport({ ...run, managementAction: followup.action }, config, lang, session, undefined, { status: 'ok', data: history });
+            notify(t('reportReady'));
+          } catch { notify(t('mgmtLoadErr'), 'danger'); }
+        }}>
           <FileDown className="size-4" />{t('downloadReport')}
         </Btn>
         <Btn tone="ghost" data-testid="button-new-run" onClick={() => setResetOpen(true)}>

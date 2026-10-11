@@ -22,6 +22,8 @@ export interface Run {
   stageLogs: Record<string, StageLog>;
   delays: Delay[];
   incidents: Incident[];
+  /** Server-side management follow-up (cached locally for reports). */
+  managementAction?: string;
 }
 export interface Session { email: string; role: Role }
 
@@ -37,10 +39,9 @@ export const defaultConfig = (): Config => ({
   customIndustry: '',
   stages: [
     { id: 's1', en: 'Preparation', ar: 'التحضير' },
-    { id: 's2', en: 'Removal', ar: 'الفك والنزع' },
+    { id: 's2', en: 'Removal & Demounting', ar: 'الفك والنزع' },
     { id: 's3', en: 'Installation', ar: 'التركيب' },
-    { id: 's4', en: 'Spare-part Wait', ar: 'انتظار قطع الغيار' },
-    { id: 's5', en: 'Trials', ar: 'التجارب والتشغيل' },
+    { id: 's5', en: 'Trials & Setup', ar: 'التجارب والضبط' },
   ],
   checklist: [
     { id: 'c1', en: 'Pre-heat New Mold', ar: 'إحضار وتأمين القالب الجديد والتأكد من تسخينه مسبقاً' },
@@ -50,9 +51,54 @@ export const defaultConfig = (): Config => ({
   ],
 });
 
-/** Illustrative only — no numeric case-study results were supplied. Minutes per default stage index. */
+/** Strict four active SMED phases (IDs are permanent; only names are editable). */
+export const PHASE_IDS = ['s1', 's2', 's3', 's5'] as const;
+/** Illustrative benchmark minutes keyed by phase ID (four-phase model). */
+export const BENCH: Record<string, { jb16: number; jb17: number }> = {
+  s1: { jb16: 38, jb17: 11 }, s2: { jb16: 27, jb17: 23 }, s3: { jb16: 34, jb17: 29 }, s5: { jb16: 41, jb17: 24 },
+};
+/** Legacy five-stage references (index-based) — used only for archived reports that still hold the old config. */
 export const JB16 = [38, 27, 34, 46, 41];
 export const JB17 = [11, 23, 29, 7, 24];
+export const isLegacyConfig = (c: Config) => c.stages.some((x) => x.id === 's4') || c.stages.length === 5;
+/** Benchmarks aligned with config.stages; legacy snapshots keep their original references. */
+export function benchFor(c: Config): { jb16: number | null; jb17: number | null }[] {
+  if (isLegacyConfig(c)) return c.stages.map((_, i) => ({ jb16: JB16[i] ?? null, jb17: JB17[i] ?? null }));
+  return c.stages.map((x) => ({ jb16: BENCH[x.id]?.jb16 ?? null, jb17: BENCH[x.id]?.jb17 ?? null }));
+}
+
+/** Idempotently coerces any local config to the canonical four phases, preserving custom names. */
+export function migrateConfig(c: Config): Config {
+  const d = defaultConfig();
+  const stages = PHASE_IDS.map((id) => {
+    const own = c.stages?.find((x) => x.id === id);
+    const def = d.stages.find((x) => x.id === id)!;
+    return own && own.en.trim() && own.ar.trim() ? { id, en: own.en, ar: own.ar } : def;
+  });
+  return { ...d, ...c, stages, checklist: c.checklist ?? d.checklist };
+}
+
+/** Moves completed non-canonical stage times into named unplanned delays (idempotent by id). Logs are preserved. */
+export function migrateRun(run: Run, oldConfig: Config | null, at = Date.now()): Run {
+  const extra = Object.keys(run.stageLogs ?? {}).filter((k) => !(PHASE_IDS as readonly string[]).includes(k));
+  if (!extra.length) return run;
+  const delays = [...run.delays];
+  const stageLogs = { ...run.stageLogs };
+  for (const k of extra) {
+    const id = `mig-${k}`;
+    if (delays.some((x) => x.id === id)) continue;
+    const log = stageLogs[k];
+    // A removed running phase cannot remain an invisible, un-stoppable timer.
+    // Preserve its elapsed time as a delay and retain its original start stamp.
+    if (log?.start != null && log.end == null) stageLogs[k] = { ...log, end: Math.max(log.start, at) };
+    const mins = stageMinutes(stageLogs[k]);
+    if (mins == null || mins <= 0) continue;
+    const old = oldConfig?.stages.find((x) => x.id === k);
+    const reason = old ? (old.en === old.ar ? old.en : `${old.ar} / ${old.en}`) : k === 's4' ? 'انتظار قطع الغيار / Spare-part Wait' : k;
+    delays.push({ id, reason, minutes: mins });
+  }
+  return delays.length === run.delays.length ? run : { ...run, stageLogs, delays };
+}
 export const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
 
 export const label = (l: Label, lang: Lang) => (lang === 'ar' ? l.ar || l.en : l.en || l.ar);

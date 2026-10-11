@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { translate, type DictKey, type Lang } from './i18n';
-import { defaultConfig, type Config, type Run, type Session } from './model';
+import { defaultConfig, migrateConfig, migrateRun, type Config, type Run, type Session } from './model';
 
 const K = { lang: 'jahez.lang', config: 'jahez.config', run: 'jahez.run' };
 
@@ -39,19 +39,30 @@ interface StoreValue {
   notify: (text: string, tone?: 'ok' | 'danger') => void;
 }
 
+/** Loads + idempotently migrates local data to the four-phase model (archived snapshots are never touched). */
+function loadMigrated(): { config: Config; run: Run | null } {
+  const raw = load<Config | null>(K.config, null);
+  const config = migrateConfig(raw ?? defaultConfig());
+  const r = load<Run | null>(K.run, null);
+  const run = r ? migrateRun(r, raw ?? { ...defaultConfig(), stages: [...defaultConfig().stages, { id: 's4', en: 'Spare-part Wait', ar: 'انتظار قطع الغيار' }] }) : null;
+  if (raw && JSON.stringify(raw) !== JSON.stringify(config)) save(K.config, config);
+  if (r && run !== r) save(K.run, run);
+  return { config, run };
+}
+
 const Ctx = createContext<StoreValue | null>(null);
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [lang, setLangS] = useState<Lang>(() => load<Lang>(K.lang, 'en'));
-  const [config, setConfigS] = useState<Config>(() => load(K.config, defaultConfig()));
-  const [run, setRunS] = useState<Run | null>(() => load<Run | null>(K.run, null));
+  const [initial] = useState(loadMigrated);
+  const [config, setConfigS] = useState<Config>(initial.config);
+  const [run, setRunS] = useState<Run | null>(initial.run);
   const [session, setSession] = useState<Session | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
 
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
-      if (e.key === K.run) setRunS(load<Run | null>(K.run, null));
-      if (e.key === K.config) setConfigS(load(K.config, defaultConfig()));
+      if (e.key === K.run || e.key === K.config) { const m = loadMigrated(); setRunS(m.run); setConfigS(m.config); }
       if (e.key === K.lang) setLangS(load<Lang>(K.lang, 'en'));
     };
     window.addEventListener('storage', onStorage);
@@ -63,7 +74,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [lang]);
 
   const setLang = useCallback((l: Lang) => { setLangS(l); save(K.lang, l); }, []);
-  const setConfig = useCallback((c: Config) => { setConfigS(c); save(K.config, c); }, []);
+  const setConfig = useCallback((c: Config) => { const m = migrateConfig(c); setConfigS(m); save(K.config, m); }, []);
   const setRun = useCallback((r: Run | null) => { setRunS(r); save(K.run, r); }, []);
   const updateRun = useCallback((fn: (r: Run) => Run) => {
     setRunS((prev) => {

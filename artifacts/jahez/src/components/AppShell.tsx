@@ -7,6 +7,7 @@ import { startBuzzer, stopBuzzer } from '@/lib/audio';
 import { cn } from '@/lib/utils';
 import { FitView } from './FitView';
 import { ReadinessModal } from './ReadinessChecklist';
+import { apiLogout } from '@/lib/archive';
 
 export function LangToggle({ className }: { className?: string }) {
   const { lang, setLang, t } = useStore();
@@ -45,7 +46,7 @@ function AlertController() {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { t, session, setSession, notice, run } = useStore();
+  const { t, session, setSession, notice, run, notify } = useStore();
   const [loc, setLoc] = useLocation();
   const tabs = [
     { href: '/dashboard', icon: Gauge, label: t('tabDashboard'), id: 'dashboard' },
@@ -67,7 +68,12 @@ export function AppShell({ children }: { children: ReactNode }) {
             data-testid="button-logout"
             aria-label={t('logout')}
             title={t('logout')}
-            onClick={() => { stopBuzzer(); setSession(null); setLoc('/'); }}
+            onClick={async () => {
+              try {
+                await apiLogout();
+                stopBuzzer(); setSession(null); setLoc('/');
+              } catch { notify(t('logoutError'), 'danger'); }
+            }}
             className="size-9 justify-self-end rounded-full bg-card border border-card-border grid place-items-center active:scale-95"
           >
             <LogOut className="size-4" />

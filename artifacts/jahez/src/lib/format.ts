@@ -14,7 +14,7 @@ export function minutesLabel(min: number, lang: Lang) {
   const m = Math.round(min * 10) / 10;
   if (m >= 60) {
     const h = Math.floor(m / 60);
-    const r = Math.round(m - h * 60);
+    const r = Math.round((m - h * 60) * 10) / 10;
     return lang === 'ar' ? `${h} س ${r} د` : `${h}h ${r}m`;
   }
   return lang === 'ar' ? `${m} د` : `${m} min`;

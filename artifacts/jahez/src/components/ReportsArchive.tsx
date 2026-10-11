@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Archive, ChevronLeft, ChevronRight, FileDown, RefreshCw } from 'lucide-react';
+import { Archive, ChevronLeft, ChevronRight, ClipboardPen, FileDown, RefreshCw } from 'lucide-react';
 import { useStore } from '@/lib/store';
-import { getReport, listReports, type ReportPage } from '@/lib/archive';
+import { getHistory, getReport, listReports, type ReportPage } from '@/lib/archive';
+import type { HistoryState } from '@/lib/diagnostics';
+import { ManagementActionSheet } from './ManagementActionSheet';
 import { dateTime, minutesLabel } from '@/lib/format';
 import { downloadReport } from '@/lib/report';
 import { Btn } from './kit';
@@ -15,6 +17,7 @@ export function ReportsArchive() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
+  const [actionId, setActionId] = useState<string | null>(null);
 
   const load = useCallback(async (p: number) => {
     setLoading(true); setError(false);
@@ -28,7 +31,10 @@ export function ReportsArchive() {
     setBusy(id);
     try {
       const s = await getReport(id);
-      downloadReport(s.run, s.config, lang, s.session, s.archivedAt);
+      let hist: HistoryState;
+      try { hist = { status: 'ok', data: await getHistory(id) }; } catch { hist = { status: 'error' }; }
+      const run = { ...s.run, managementAction: s.managementAction ?? s.run.managementAction };
+      downloadReport(run, s.config, lang, s.session, s.archivedAt, hist);
       notify(t('reportReady'));
     } catch { notify(t('downloadFailed'), 'danger'); } finally { setBusy(null); }
   };
@@ -59,10 +65,13 @@ export function ReportsArchive() {
               </div>
               <div className="text-end shrink-0">
                 <div className="font-num text-[17px] font-black">{minutesLabel(Math.round(r.totalMinutes * 10) / 10, lang)}</div>
+                <div className="flex gap-1.5 mt-1 justify-end">
+                <button data-testid={`button-report-action-${r.id}`} onClick={() => setActionId(r.id)} aria-label={t('mgmtTitle')} className="size-10 rounded-xl border-2 border-foreground/20 grid place-items-center"><ClipboardPen className="size-4" /></button>
                 <button data-testid={`button-download-report-${r.id}`} disabled={!!busy} onClick={() => void download(r.id)}
-                  className="mt-1 h-10 px-3 rounded-xl bg-foreground text-background text-[13px] font-black inline-flex items-center gap-1.5 disabled:opacity-40">
+                  className="h-10 px-3 rounded-xl bg-foreground text-background text-[13px] font-black inline-flex items-center gap-1.5 disabled:opacity-40">
                   <FileDown className="size-4" />{busy === r.id ? '…' : t('downloadReport')}
                 </button>
+                </div>
               </div>
             </li>
           ))}
@@ -77,6 +86,7 @@ export function ReportsArchive() {
           {t('next')}<ChevronRight className="size-5 rtl:-scale-x-100" />
         </Btn>
       </div>
+      {actionId && <ManagementActionSheet reportId={actionId} open onClose={() => setActionId(null)} />}
     </div>
   );
 }

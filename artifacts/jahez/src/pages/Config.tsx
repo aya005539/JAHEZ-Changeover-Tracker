@@ -91,7 +91,8 @@ export default function Config() {
       {dirty && <div className="text-[14px] font-black text-[hsl(32_80%_30%)] text-center -mt-1">{t('unsaved')}</div>}
 
       <Sheet open={editing === 'stages'} onClose={() => setEditing(null)} title={t('stagesCfg')}>
-        <LabelListEditor prefix="stage" numbered items={draft.stages} onChange={(stages) => setDraft({ ...draft, stages })} addLabel={t('addStage')} showErrors={showErr} />
+        <p className="text-[14px] font-black mb-2" data-testid="text-phases-fixed">{t('phasesFixed')}</p>
+        <LabelListEditor prefix="stage" numbered fixed items={draft.stages} onChange={(stages) => setDraft({ ...draft, stages })} addLabel={t('addStage')} showErrors={showErr} />
         <Btn className="w-full mt-3 text-[16px] font-black" data-testid="button-done-stages" onClick={() => setEditing(null)}>{t('done')}</Btn>
       </Sheet>
       <Sheet open={editing === 'checklist'} onClose={() => setEditing(null)} title={t('checklistCfg')}>

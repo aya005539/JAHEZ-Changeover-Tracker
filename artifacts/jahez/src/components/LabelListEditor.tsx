@@ -6,8 +6,8 @@ import { TextInput } from './kit';
 import { cn } from '@/lib/utils';
 
 /** Pages one bilingual entry at a time so inputs stay full-size inside fixed-height sheets. */
-export function LabelListEditor({ items, onChange, addLabel, showErrors, prefix, numbered }: {
-  items: Label[]; onChange: (l: Label[]) => void; addLabel: string; showErrors: boolean; prefix: string; numbered?: boolean;
+export function LabelListEditor({ items, onChange, addLabel, showErrors, prefix, numbered, fixed }: {
+  items: Label[]; onChange: (l: Label[]) => void; addLabel: string; showErrors: boolean; prefix: string; numbered?: boolean; fixed?: boolean;
 }) {
   const { t } = useStore();
   const [idx, setIdx] = useState(0);
@@ -45,9 +45,11 @@ export function LabelListEditor({ items, onChange, addLabel, showErrors, prefix,
           <div className="flex items-center gap-1.5">
             <span className="text-[15px] font-black">{numbered ? `#${i + 1}` : ''} <span className="font-num">{t('entryOf', { i: i + 1, n: items.length })}</span></span>
             <span className="flex-1" />
+            {!fixed && <>
             <button data-testid={`button-up-${prefix}-${it.id}`} aria-label={t('moveUp')} disabled={i === 0} onClick={() => move(-1)} className="size-10 rounded-full grid place-items-center bg-muted disabled:opacity-30"><ChevronUp className="size-5" /></button>
             <button data-testid={`button-down-${prefix}-${it.id}`} aria-label={t('moveDown')} disabled={i === items.length - 1} onClick={() => move(1)} className="size-10 rounded-full grid place-items-center bg-muted disabled:opacity-30"><ChevronDown className="size-5" /></button>
             <button data-testid={`button-delete-${prefix}-${it.id}`} aria-label={t('remove')} onClick={remove} className="size-10 rounded-full grid place-items-center bg-destructive/12 text-destructive"><Trash2 className="size-5" /></button>
+            </>}
           </div>
           <label className="block">
             <span className="block text-[14px] font-black mb-1">{t('labelAr')}</span>
@@ -64,10 +66,10 @@ export function LabelListEditor({ items, onChange, addLabel, showErrors, prefix,
           </div>
         </div>
       )}
-      <button data-testid={`button-add-${prefix}`} onClick={add}
+      {!fixed && <button data-testid={`button-add-${prefix}`} onClick={add}
         className="w-full min-h-12 rounded-2xl border-2 border-dashed border-primary text-primary text-[16px] font-black flex items-center justify-center gap-2 active:scale-[.98] transition-transform">
         <Plus className="size-5" />{addLabel}
-      </button>
+      </button>}
     </div>
   );
 }

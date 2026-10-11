@@ -1,2 +1,3 @@
 - [JAHEZ product constraints](product-scope.md) — Smartphone-only UI, full Arabic/English, explicit demo roles, and illustrative historical comparisons.
 - [Viewport fitting](viewport-fitting.md) — Full-width reflow improves readability; defer observer-driven sizing to animation frames to avoid runtime overlays.
+- [SMED rules](smed-rules.md) — Exactly four phases, reproducible variance thresholds, manager-only archive and corrective actions, worker Analytics access.
