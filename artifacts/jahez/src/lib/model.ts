@@ -89,19 +89,6 @@ export const defaultConfig = (): Config => ({
 
 /** Strict four active SMED phases (IDs are permanent; only names are editable). */
 export const PHASE_IDS = ['s1', 's2', 's3', 's5'] as const;
-/** Illustrative benchmark minutes keyed by phase ID (four-phase model). */
-export const BENCH: Record<string, { jb16: number; jb17: number }> = {
-  s1: { jb16: 38, jb17: 11 }, s2: { jb16: 27, jb17: 23 }, s3: { jb16: 34, jb17: 29 }, s5: { jb16: 41, jb17: 24 },
-};
-/** Legacy five-stage references (index-based) — used only for archived reports that still hold the old config. */
-export const JB16 = [38, 27, 34, 46, 41];
-export const JB17 = [11, 23, 29, 7, 24];
-export const isLegacyConfig = (c: Config) => c.stages.some((x) => x.id === 's4') || c.stages.length === 5;
-/** Benchmarks aligned with config.stages; legacy snapshots keep their original references. */
-export function benchFor(c: Config): { jb16: number | null; jb17: number | null }[] {
-  if (isLegacyConfig(c)) return c.stages.map((_, i) => ({ jb16: JB16[i] ?? null, jb17: JB17[i] ?? null }));
-  return c.stages.map((x) => ({ jb16: BENCH[x.id]?.jb16 ?? null, jb17: BENCH[x.id]?.jb17 ?? null }));
-}
 
 /** Idempotently coerces any local config to the canonical four phases, preserving custom names. */
 export function migrateConfig(c: Config): Config {

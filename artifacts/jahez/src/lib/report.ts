@@ -1,7 +1,7 @@
 import { translate, type DictKey, type Lang } from './i18n';
 import { escapeHtml as e, dateTime, minutesLabel } from './format';
 import { logoDataUri } from './api';
-import { baselineRows, benchFor, incidentMinutes, isEdited, isOngoing, label, runTimes, stageMinutes, totals, type Config, type Run, type Session } from './model';
+import { baselineRows, incidentMinutes, isEdited, isOngoing, label, runTimes, stageMinutes, totals, type Config, type Run, type Session } from './model';
 import { diagnose, phaseRows, renderBullet, type HistoryState, type VarClass } from './diagnostics';
 
 export function buildReportHtml(run: Run, config: Config, lang: Lang, session: Session | null, at?: number, hist: HistoryState = { status: 'none' }, logo: string | null = null) {
@@ -30,19 +30,13 @@ export function buildReportHtml(run: Run, config: Config, lang: Lang, session: S
   const delayRows = run.delays.map((x) => `<tr><td>${e(x.reason)}</td><td>${m(x.minutes)}</td></tr>`).join('') || `<tr><td colspan="2">${e(t('noDelays'))}</td></tr>`;
   const incRows = run.incidents.map((i) => `<tr><td>${e(t(`type_${i.type}` as DictKey))}</td><td>${d(i.at)}</td><td>${m(incidentMinutes(i, now))}</td><td>${e(isOngoing(i) ? t('ongoing') : t('resolved'))}</td></tr>`).join('') || `<tr><td colspan="4">${e(t('noIncidents'))}</td></tr>`;
 
-  const hist2 = (name: string) => `${e(name)} <span style="font-weight:700">(${e(t('illustrativeShort'))})</span>`;
-  const bench = benchFor(config);
   const rows = phaseRows(run, config, now);
-  const logged = rows.filter((r) => r.actual != null);
-  const la = logged.reduce((x, r) => x + (r.actual ?? 0), 0);
-  const l16 = logged.reduce((x, r) => x + (r.jb16 ?? 0), 0);
-  const l17 = logged.reduce((x, r) => x + (r.jb17 ?? 0), 0);
-  const maxV = Math.max(1, ...bench.map((b) => Math.max(b.jb16 ?? 0, b.jb17 ?? 0)), ...tot.perStage.map((x) => x ?? 0));
+  const maxV = Math.max(1, ...rows.map(r => r.target ?? 0), ...tot.perStage.map((x) => x ?? 0));
   const bar = (v: number | null | undefined, c: string) => `<div class="bar"><i style="width:${(((v ?? 0) / maxV) * 78).toFixed(1)}%;background:${c}"></i>${v == null ? e(t('cls_missing')) : m(v)}</div>`;
-  const chartRows = config.stages.map((s, i) => `<div class="crow"><div class="lbl">${e(label(s, lang))}</div><div>${bar(bench[i].jb16, '#7d8a96')}${bar(bench[i].jb17, '#2b313a')}${bar(tot.perStage[i], '#f5a524')}</div></div>`).join('');
+  const chartRows = config.stages.map((s, i) => `<div class="crow"><div class="lbl">${e(label(s, lang))}</div><div>${rows[i].target === null ? e(t('targetUnset')) : bar(rows[i].target, '#7d8a96')}${bar(tot.perStage[i], '#2b313a')}</div></div>`).join('');
   const sg = (a: number | null, b: number | null) => (a == null || b == null ? '' : ` (${a - b > 0 ? '+' : a - b < 0 ? '−' : '±'}${minutesLabel(Math.abs(a - b), lang)})`);
   const cl = (c: VarClass) => e(t(`cls_${c}` as DictKey));
-  const phaseTable = rows.map((r) => `<tr><td>${e(label(config.stages[r.idx], lang))}</td><td>${r.actual == null ? e(t('cls_missing')) : m(r.actual)}</td><td>${r.jb16 == null ? '—' : m(r.jb16)}${e(sg(r.actual, r.jb16))}<br><b>${cl(r.c16)}</b></td><td>${r.jb17 == null ? '—' : m(r.jb17)}${e(sg(r.actual, r.jb17))}<br><b>${cl(r.c17)}</b></td></tr>`).join('');
+  const phaseTable = rows.map((r) => `<tr><td>${e(label(config.stages[r.idx], lang))}</td><td>${r.actual == null ? e(t('cls_missing')) : m(r.actual)}</td><td>${r.target == null ? e(t('targetUnset')) : m(r.target)}${e(sg(r.actual, r.target))}</td><td>${r.target == null ? e(t('targetUnset')) : cl(r.classification)}</td></tr>`).join('');
   const bullets = diagnose(run, config, now, hist, { m: (x) => minutesLabel(Math.round(x * 10) / 10, lang), stage: (i) => label(config.stages[i], lang), type: (ty) => t(`type_${ty}` as DictKey) })
     .filter((b) => b.key !== 'dxAction')
     .map((b) => `<li class="${b.tone}">${e(renderBullet(b, t))}</li>`).join('') || `<li>${e(t('noData'))}</li>`;
@@ -112,11 +106,10 @@ ${run.incidents.some(isOngoing) ? `<p class="crit">${e(t('criticalTitle'))}</p>`
 <div class="total"><span>${e(t('totalChangeover'))}</span><b>${m(tot.total)}</b></div>
 <p class="muted">${e(t('totalBreakdown', { s: minutesLabel(tot.stages, lang), d: minutesLabel(tot.delays, lang), i: minutesLabel(tot.incidents, lang) }))}</p>
 <h2>${e(t('phaseDetails'))}</h2>
-<table><thead><tr><th>${e(t('stage'))}</th><th>${e(t('colActual'))}</th><th>${hist2(t('jb16'))}</th><th>${hist2(t('jb17'))}</th></tr></thead><tbody>${phaseTable}
-<tr><td><b>${e(t('fourPhase'))}</b></td><td><b>${logged.length ? m(la) : '—'}</b></td><td><b>${logged.length ? m(l16) : '—'}</b></td><td><b>${logged.length ? m(l17) : '—'}</b></td></tr></tbody></table>
+<table><thead><tr><th>${e(t('stage'))}</th><th>${e(t('colActual'))}</th><th>${e(t('colTarget'))}</th><th>${e(t('diagnostic'))}</th></tr></thead><tbody>${phaseTable}</tbody></table>
 <p class="muted">${e(t('thresholdsNote'))}</p>
 <h2>${e(t('chartTitle'))}</h2>
-<div class="chart"><div class="legend"><span style="--c:#7d8a96">${hist2(t('jb16'))}</span><span style="--c:#2b313a">${hist2(t('jb17'))}</span><span style="--c:#f5a524">${e(t('currentRun'))}</span></div>${chartRows}</div>
+<div class="chart"><div class="legend"><span style="--c:#7d8a96">${e(t('colTarget'))}</span><span style="--c:#2b313a">${e(t('currentRun'))}</span></div>${chartRows}</div>
 <h2>${e(t('diagnostic'))}</h2><ul class="diag">${bullets}</ul>
 <h2>${e(t('mgmtTitle'))}</h2><div class="action block">${action ? e(action).replace(/\n/g, '<br>') : e(t('mgmtEmpty'))}</div>
 </div></body></html>`;

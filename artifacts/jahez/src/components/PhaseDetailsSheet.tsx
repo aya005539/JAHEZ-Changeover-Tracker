@@ -26,21 +26,14 @@ export function PhaseDetailsSheet({ run, config, now, open, onClose }: { run: Ru
               <span className="text-[16px] font-black leading-tight">{label(config.stages[r.idx], lang)}</span>
               <span className="font-num text-[17px] font-black">{m(r.actual)}</span>
             </div>
-            <div className="grid grid-cols-2 gap-2 mt-1.5">
-              {([['jb16', r.jb16, r.c16], ['jb17', r.jb17, r.c17]] as const).map(([k, b, c]) => (
-                <div key={k} className="flex items-center justify-between gap-1 rounded-xl bg-background px-2 py-1.5">
-                  <span className="text-[12.5px] font-black">{t(k)}* <span className="font-num">{m(b)}</span></span>
-                  <span className={cn('rounded-full px-2 py-0.5 text-[11.5px] font-black whitespace-nowrap', tone[c])}>{c === 'missing' ? t('cls_missing') : `${t(`cls_${c}` as DictKey)} ${d(r.actual, b)}`}</span>
-                </div>
-              ))}
-            </div>
+            {r.classification !== 'missing' && <span className={cn('inline-block mt-1 rounded-full px-2 py-0.5 text-[12px] font-black', tone[r.classification])}>{t(`cls_${r.classification}` as DictKey)}</span>}
             <div className="mt-1.5 flex items-center justify-between rounded-xl border-2 border-foreground/15 px-2 py-1.5 text-[12.5px] font-black" data-testid={`row-target-${r.id}`}>
               <span>{t('colTarget')}: <span className="font-num">{base[r.idx].target == null ? t('targetUnset') : m(base[r.idx].target)}</span></span>
               <span className={cn('font-num', (base[r.idx].delta ?? 0) > 0 && 'text-destructive')}>{base[r.idx].delta == null ? '—' : d(r.actual, base[r.idx].target)}</span>
             </div>
           </div>
         ))}
-        <p className="text-[13px] font-bold leading-snug pt-1" data-testid="text-thresholds">{t('thresholdsNote')} * {t('illustrativeShort')}</p>
+        <p className="text-[13px] font-bold leading-snug pt-1" data-testid="text-thresholds">{t('thresholdsNote')}</p>
       </div>
     </Sheet>
   );

@@ -1,4 +1,4 @@
-import { classify } from './diagnostics';
+import { classify, diagnose, phaseRows } from './diagnostics';
 import { applyManualEdit, baselineRows, setPhaseNote, defaultConfig, migrateConfig, migrateRun, type Config, type Run } from './model';
 
 /** Lightweight unit assertions for thresholds and migration (run in dev only). */
@@ -33,4 +33,13 @@ export function runAssertions() {
   ok(setPhaseNote(e2, 's1', 'note').editHistory?.s1.length === 2, 'notes keep history');
   const b = baselineRows(e1, { ...defaultConfig(), baselines: { s1: 2, s2: null } });
   ok(b[0].delta === -1 && b[1].target === null && b[1].delta === null, 'baseline delta; unset stays null');
+  const measured: Run = { ...e1, phaseNotes: { s1: 'فحص القالب' }, delays: [{ id: 'd', reason: 'ضاع برغي', minutes: 3 }] };
+  const targets = { ...defaultConfig(), baselines: { s1: 2, s2: 50 } };
+  ok(phaseRows(measured, targets, 0)[0].target === 2, 'diagnostics use configured target');
+  const dx = diagnose(measured, targets, 0, { status: 'none' }, { m: String, stage: i => String(i), type: String });
+  const net = dx.find(x => x.key === 'dxNet')!;
+  ok(net.vars.target === '2' && net.vars.a === '1', 'net compares only completed phases with configured targets');
+  ok(dx.some(x => x.key === 'dxDelay' && x.vars.reason === 'ضاع برغي'), 'diagnostics preserve actual delay text');
+  ok(dx.some(x => x.key === 'dxPhaseNote' && x.vars.note === 'فحص القالب'), 'diagnostics include phase notes');
+  ok(!diagnose(measured, defaultConfig(), 0, { status: 'none' }, { m: String, stage: String, type: String }).some(x => x.key === 'dxNet'), 'unset targets never use dummy baselines');
 }

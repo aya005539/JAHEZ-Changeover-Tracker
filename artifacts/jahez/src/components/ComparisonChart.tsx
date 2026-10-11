@@ -1,16 +1,14 @@
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { useStore } from '@/lib/store';
-import { benchFor, label, type Config } from '@/lib/model';
+import { label, type Config, type Baselines } from '@/lib/model';
 
 export function ComparisonChart({ perStage, config: cfg }: { perStage: (number | null)[]; config?: Config }) {
   const { t, lang, config: live } = useStore();
   const config = cfg ?? live;
   const rtl = lang === 'ar';
-  const b = benchFor(config);
   const data = config.stages.map((s, i) => ({
     name: label(s, lang),
-    jb16: b[i].jb16,
-    jb17: b[i].jb17,
+    target: config.baselines?.[s.id as keyof Baselines] ?? null,
     cur: perStage[i] != null ? Math.round((perStage[i] as number) * 10) / 10 : null,
   }));
   const tick = { fontSize: 12, fontWeight: 800, fill: 'hsl(var(--foreground))' };
@@ -26,8 +24,7 @@ export function ComparisonChart({ perStage, config: cfg }: { perStage: (number |
             contentStyle={{ borderRadius: 12, border: '1px solid hsl(var(--border))', background: 'hsl(var(--card))', fontSize: 13, fontWeight: 700, direction: rtl ? 'rtl' : 'ltr' }}
             formatter={(v) => (v == null ? t("cls_missing") : `${v} ${t("min")}`)} />
           <Legend iconType="circle" iconSize={10} wrapperStyle={{ fontSize: 13, fontWeight: 800, color: 'hsl(var(--foreground))', direction: rtl ? 'rtl' : 'ltr' }} />
-          <Bar dataKey="jb16" name={`${t('jb16')}*`} fill="hsl(var(--chart-1))" radius={[4, 4, 0, 0]} />
-          <Bar dataKey="jb17" name={`${t('jb17')}*`} fill="hsl(var(--chart-2))" radius={[4, 4, 0, 0]} />
+          <Bar dataKey="target" name={t('colTarget')} fill="hsl(var(--chart-1))" radius={[4, 4, 0, 0]} />
           <Bar dataKey="cur" name={t('currentRun')} fill="hsl(var(--chart-3))" radius={[4, 4, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>

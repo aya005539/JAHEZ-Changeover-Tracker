@@ -13,7 +13,7 @@ const PER_PAGE = 3;
 /** Manager-only. Fetches on mount and when the material signature changes (debounced). Never fabricates output. */
 export function AiInsights() {
   const { t, lang, run, config } = useStore();
-  const hasData = !!run && config.stages.some(s => stageMinutes(run.stageLogs[s.id]) !== null || !!run.phaseNotes?.[s.id]?.trim());
+  const hasData = !!run && (run.delays.length > 0 || run.incidents.length > 0 || config.stages.some(s => stageMinutes(run.stageLogs[s.id]) !== null || !!run.phaseNotes?.[s.id]?.trim()));
   const sig = useMemo(() => (run ? aiSignature(run, config, lang) : ''), [run, config, lang]);
   const [state, setState] = useState<{ status: 'idle' | 'loading' | 'ok' | 'error'; data?: Result }>(() => (sig && cache.has(sig) ? { status: 'ok', data: cache.get(sig) } : { status: 'idle' }));
   const [page, setPage] = useState(0);

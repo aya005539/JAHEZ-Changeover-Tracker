@@ -49,9 +49,9 @@ export default function Analytics() {
     [run, config, now, hist, lang]);
   const rows = run ? phaseRows(run, config, now) : [];
   const logged = rows.filter((r) => r.actual != null);
-  const a = logged.reduce((x, r) => x + (r.actual ?? 0), 0);
-  const j16 = logged.reduce((x, r) => x + (r.jb16 ?? 0), 0);
-  const j17 = logged.reduce((x, r) => x + (r.jb17 ?? 0), 0);
+  const comparable = logged.filter(r => r.target !== null);
+  const a = comparable.reduce((x, r) => x + r.actual!, 0);
+  const target = comparable.reduce((x, r) => x + r.target!, 0);
   const pages = Math.max(1, Math.ceil(bullets.length / PER_PAGE));
   const p = Math.min(page, pages - 1);
 
@@ -86,17 +86,16 @@ export default function Analytics() {
           <div className="text-[14px] font-bold mt-1.5">{t('totalBreakdown', { s: m(tot.stages), d: m(tot.delays), i: m(tot.incidents) })}</div>
         </div>
 
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 gap-2">
           {[
-            { k: t('jb16'), v: j16, c: 'bg-[hsl(var(--chart-1))]', ill: true, id: 'jb16' },
-            { k: t('jb17'), v: j17, c: 'bg-[hsl(var(--chart-2))]', ill: true, id: 'jb17' },
-            { k: t('currentRun'), v: a, c: 'bg-[hsl(var(--chart-3))]', ill: false, id: 'current' },
+            { k: t('colTarget'), v: target, c: 'bg-[hsl(var(--chart-1))]', id: 'target' },
+            { k: t('currentRun'), v: a, c: 'bg-[hsl(var(--chart-3))]', id: 'current' },
           ].map((x) => (
             <div key={x.id} data-testid={`card-compare-${x.id}`} className="rounded-[16px] bg-card border-2 border-foreground/12 px-2.5 py-2">
               <span className={cn('block h-2 w-7 rounded-full', x.c)} />
-              <div className="font-num font-black text-[18px] mt-1.5 leading-none">{logged.length ? m(x.v) : '—'}</div>
+              <div className="font-num font-black text-[18px] mt-1.5 leading-none">{comparable.length ? m(x.v) : '—'}</div>
               <div className="text-[13px] font-extrabold leading-tight mt-1">{x.k}</div>
-              <div className="text-[11.5px] font-black text-[hsl(32_80%_28%)] mt-0.5">{x.ill ? `* ${t('illustrativeShort')}` : t('fourPhase')}</div>
+              <div className="text-[11.5px] font-black mt-0.5">{t('comparedPhases', { n: comparable.length })}</div>
             </div>
           ))}
         </div>

@@ -32,15 +32,15 @@ The user requests Arabic and English for the whole interface, with instantaneous
 
 **How to apply:** Translate added interface and report text, preserve admin-only configuration and override, and do not present demo credentials as secure production authentication.
 
-The brief names JB-17 and JB-16 but supplies no numeric historical results.
+Do not use hardcoded mold codes or illustrative historical timing profiles in charts, diagnoses, or exported reports. Compare recorded phase times only against configured target baselines; incorporate actual operator notes and unplanned delays.
 
-**Why:** Invented comparison values must not be represented as verified Jabareen Plast case-study measurements.
+**Why:** The user explicitly removed the earlier dummy mold comparisons.
 
-**How to apply:** Label sample historical comparisons as illustrative until actual measurements are supplied.
+**How to apply:** Treat unset targets as missing, never zero or a sample default. Aggregate comparable completed phases only. Old archives without targets must not acquire invented references.
 
-Reports should not restore marketing taglines or bottom disclaimer paragraphs. The user now wants a compact JAHEZ/factory identity header; keep illustrative identification beside historical comparisons.
+Reports should not restore marketing taglines or bottom disclaimer paragraphs. Use a compact JAHEZ/factory identity header.
 
-**Why:** The user explicitly requested a cleaner report while the supplied historical values remain unverified examples.
+**Why:** The user explicitly requested cleaner official reports.
 
 **How to apply:** Keep report tables and logs free to paginate; the app's no-scroll constraint applies to the phone interface, not printed paper pages.
 
@@ -50,7 +50,7 @@ Starting a new run must save an immutable database-backed report snapshot before
 
 **How to apply:** Block reset on save failure, make retries idempotent, freeze time-dependent totals at archive time, and paginate the archive rather than scroll. The shared archive currently retains intentional demo access, not production authentication.
 
-The core application name is permanently JAHEZ / جاهز, never editable. Factory name and logo are separate manager-configurable branding alongside it. Preserve a neutral charcoal/white interface.
+The core application name is permanently JAHEZ / جاهز, never editable. The mobile header contains only the JAHEZ title and controls. Factory name and logo belong in official report headers, not the mobile header. Keep branding configuration in Settings and a neutral charcoal/white interface.
 
 **Why:** The user explicitly requires one fixed product identity compatible with different factories.
 

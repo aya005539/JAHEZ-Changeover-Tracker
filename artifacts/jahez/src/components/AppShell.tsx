@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import { Gauge, Wrench, BarChart3, SlidersHorizontal, LogOut, HardDrive } from 'lucide-react';
-import { getFactorySettings, logoUrl } from '@/lib/api';
+import { getFactorySettings } from '@/lib/api';
 import { ManagerBroadcast, WorkerBell } from './Broadcasts';
 import { useNow, useStore } from '@/lib/store';
 import { runTimes } from '@/lib/model';
@@ -41,16 +41,12 @@ function FactorySync() {
   return null;
 }
 
-/** Fixed JAHEZ wordmark with optional factory logo + name beside it. */
+/** Factory branding is reserved for official reports. */
 export function HeaderBrand() {
-  const { config } = useStore();
-  const b = config.branding;
   return (
     <div className="min-w-0 flex items-center justify-center gap-2">
-      {b?.logoPath && <img src={logoUrl(b.logoPath)} alt="" data-testid="img-factory-logo" className="h-9 w-9 rounded-lg object-contain bg-card border border-card-border shrink-0" onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
       <div className="min-w-0 text-center font-black leading-tight">
         <div className="tracking-tight text-[18px]">JAHEZ <span lang="ar" className="text-[15px]">جاهز</span></div>
-        {b?.factoryName && <div data-testid="text-factory-name" className="text-[11.5px] font-bold truncate max-w-[150px] mx-auto">{b.factoryName}</div>}
       </div>
     </div>
   );

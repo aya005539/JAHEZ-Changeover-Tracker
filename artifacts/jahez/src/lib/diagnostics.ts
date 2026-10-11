@@ -1,5 +1,5 @@
 import type { DictKey } from './i18n';
-import { benchFor, incidentMinutes, totals, type Config, type IncidentType, type Run } from './model';
+import { baselineRows, incidentMinutes, totals, type Config, type IncidentType, type Run } from './model';
 
 /**
  * Variance thresholds (upper ends of the brief's ranges were chosen):
@@ -27,14 +27,14 @@ export type HistoryState = { status: 'ok'; data: History } | { status: 'error' }
 
 export const normalizeReason = (r: string) => r.toLowerCase().replace(/[\p{P}\p{S}]+/gu, ' ').replace(/\s+/g, ' ').trim();
 
-export interface PhaseRow { id: string; idx: number; actual: number | null; jb16: number | null; jb17: number | null; c16: VarClass; c17: VarClass }
+export interface PhaseRow { id: string; idx: number; actual: number | null; target: number | null; classification: VarClass }
 
 export function phaseRows(run: Run, config: Config, now: number): PhaseRow[] {
   const tot = totals(run, config, now);
-  const b = benchFor(config);
+  const b = baselineRows(run, config);
   return config.stages.map((s, i) => {
     const actual = tot.perStage[i];
-    return { id: s.id, idx: i, actual, jb16: b[i].jb16, jb17: b[i].jb17, c16: classify(actual, b[i].jb16, tot.total), c17: classify(actual, b[i].jb17, tot.total) };
+    return { id: s.id, idx: i, actual, target: b[i].target, classification: classify(actual, b[i].target, tot.total) };
   });
 }
 
@@ -46,26 +46,32 @@ export function diagnose(run: Run, config: Config, now: number, hist: HistorySta
   const rows = phaseRows(run, config, now);
   const out: Bullet[] = [];
   const logged = rows.filter((r) => r.actual != null);
-  if (!logged.length && !run.delays.length && !run.incidents.length) return out;
+  if (!logged.length && !run.delays.length && !run.incidents.length && !Object.values(run.phaseNotes ?? {}).some(n => n.trim())) return out;
   const sgn = (x: number) => `${x > 0 ? '+' : x < 0 ? '−' : '±'}${fmt.m(Math.abs(x))}`;
-  const pct = (d: number, b: number) => `${b > 0 ? Math.round((Math.abs(d) / b) * 100) : 0}%`;
+  const pct = (d: number, b: number) => b > 0 ? `${Math.round((Math.abs(d) / b) * 100)}%` : '—';
 
-  if (logged.length) {
-    const a = logged.reduce((x, r) => x + (r.actual ?? 0), 0);
-    const b16 = logged.reduce((x, r) => x + (r.jb16 ?? 0), 0);
-    const b17 = logged.reduce((x, r) => x + (r.jb17 ?? 0), 0);
-    out.push({ key: 'dxNet', vars: { n: logged.length, a: fmt.m(a), b16: fmt.m(b16), d16: sgn(a - b16), b17: fmt.m(b17), d17: sgn(a - b17) }, tone: a - b17 > 0 ? 'warn' : 'ok' });
+  const comparable = logged.filter(r => r.target !== null);
+  if (comparable.length) {
+    const a = comparable.reduce((x, r) => x + r.actual!, 0);
+    const target = comparable.reduce((x, r) => x + r.target!, 0);
+    out.push({ key: 'dxNet', vars: { n: comparable.length, a: fmt.m(a), target: fmt.m(target), delta: sgn(a - target) }, tone: a > target ? 'warn' : 'ok' });
   }
+  const unset = rows.filter(r => r.target === null).map(r => fmt.stage(r.idx));
+  if (unset.length) out.push({ key: 'dxTargetUnset', vars: { phases: unset.join('، ') }, tone: 'info' });
   let anyFlag = false;
   for (const r of logged) {
-    if (r.jb17 == null || r.actual == null) continue;
-    const d = r.actual - r.jb17;
-    const v = { phase: fmt.stage(r.idx), d: fmt.m(Math.abs(d)), pct: pct(d, r.jb17) };
-    if (r.c17 === 'critical') { out.push({ key: 'dxCritical', vars: v, tone: 'crit' }); anyFlag = true; }
-    else if (r.c17 === 'slower') { out.push({ key: 'dxSlower', vars: v, tone: 'warn' }); anyFlag = true; }
-    else if (r.c17 === 'gain') { out.push({ key: 'dxGain', vars: v, tone: 'ok' }); anyFlag = true; }
+    if (r.target == null || r.actual == null) continue;
+    const d = r.actual - r.target;
+    const v = { phase: fmt.stage(r.idx), d: fmt.m(Math.abs(d)), pct: pct(d, r.target) };
+    if (r.classification === 'critical') { out.push({ key: 'dxCritical', vars: v, tone: 'crit' }); anyFlag = true; }
+    else if (r.classification === 'slower') { out.push({ key: 'dxSlower', vars: v, tone: 'warn' }); anyFlag = true; }
+    else if (r.classification === 'gain') { out.push({ key: 'dxGain', vars: v, tone: 'ok' }); anyFlag = true; }
   }
-  if (logged.length && logged.some((r) => r.c17 === 'minor')) out.push({ key: anyFlag ? 'dxMinorAll' : 'dxMinorOnly', vars: {}, tone: 'info' });
+  if (comparable.some((r) => r.classification === 'minor')) out.push({ key: anyFlag ? 'dxMinorAll' : 'dxMinorOnly', vars: {}, tone: 'info' });
+  config.stages.forEach((s, i) => {
+    const note = run.phaseNotes?.[s.id]?.trim();
+    if (note) out.push({ key: 'dxPhaseNote', vars: { phase: fmt.stage(i), note }, tone: 'info' });
+  });
   const missing = rows.filter((r) => r.actual == null).map((r) => fmt.stage(r.idx));
   if (missing.length) out.push({ key: 'dxMissing', vars: { phases: missing.join('، ') }, tone: 'info' });
 

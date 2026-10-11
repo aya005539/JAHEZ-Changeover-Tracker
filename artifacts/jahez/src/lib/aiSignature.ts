@@ -2,12 +2,13 @@ import { incidentMinutes, isOngoing, stageMinutes, type Config, type Run } from 
 import type { Lang } from './i18n';
 
 /**
- * Material signature for AI regeneration: completed phase minutes (whole), notes, targets,
+ * Material signature for AI regeneration: completed phase minutes, notes, targets,
  * delays and resolved incidents. Running timers/live seconds are excluded on purpose.
  */
 export function aiSignature(run: Run, config: Config, lang: Lang) {
   return JSON.stringify({
     id: run.id, lang,
+    phases: config.stages,
     p: config.stages.map((s) => stageMinutes(run.stageLogs[s.id])),
     n: config.stages.map((s) => run.phaseNotes?.[s.id] ?? ''),
     b: config.stages.map((s) => config.baselines?.[s.id as 's1'] ?? null),
